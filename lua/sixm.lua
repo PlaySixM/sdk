@@ -1,0 +1,27 @@
+--- Editor annotations for context supplied by a running SixM server.
+--- Keep this file outside the script list in resource.toml.
+---@meta
+---@class SixMPose
+---@field entity string
+---@field world string
+---@field generation string
+---@field tick string
+---@field x number
+---@field y number
+---@field z number
+---@field heading number
+---@field moving boolean
+---@field speed_mps number
+---@class SixMWorld
+---@field player_pose fun(query:{session:string}):SixMPose?
+---@class SixMVehicles
+---@field seat_of fun(query:{character_id:string}):table?
+---@field get fun(query:{vehicle_id:string}):table
+---@class SixMPlayers
+---@field vitals fun(query:{character_id:string}):table
+---@class SixMServer
+---@field world SixMWorld
+---@field vehicles SixMVehicles
+---@field players SixMPlayers
+---@type SixMServer
+msix = msix

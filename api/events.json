@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "name": "session.authenticated",
+      "source": "session coordinator",
+      "fields": [
+        "session",
+        "account_id",
+        "display_name",
+        "characters"
+      ]
+    },
+    {
+      "name": "session.character_activated",
+      "source": "session coordinator",
+      "fields": [
+        "session",
+        "account_id",
+        "character_id",
+        "name",
+        "resumed"
+      ]
+    },
+    {
+      "name": "session.character_deactivated",
+      "source": "session coordinator",
+      "fields": [
+        "session",
+        "character_id",
+        "reason"
+      ]
+    },
+    {
+      "name": "session.suspended",
+      "source": "session coordinator",
+      "fields": [
+        "session",
+        "character_id",
+        "until"
+      ]
+    },
+    {
+      "name": "session.closed",
+      "source": "session coordinator",
+      "fields": [
+        "session",
+        "account_id",
+        "reason"
+      ]
+    },
+    {
+      "name": "gameplay.player.damaged",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "amount",
+        "health_lost",
+        "armor_lost",
+        "health",
+        "armor",
+        "cause",
+        "source",
+        "killed",
+        "actor"
+      ]
+    },
+    {
+      "name": "gameplay.player.died",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "cause",
+        "source",
+        "deaths",
+        "actor?"
+      ]
+    },
+    {
+      "name": "gameplay.player.respawned",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "location",
+        "health",
+        "armor",
+        "forced"
+      ]
+    },
+    {
+      "name": "gameplay.player.vitals_changed",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "health",
+        "max_health",
+        "armor",
+        "max_armor",
+        "state",
+        "cause",
+        "source",
+        "died_at",
+        "deaths",
+        "respawned_at"
+      ]
+    },
+    {
+      "name": "gameplay.world.time_changed",
+      "source": "server gameplay",
+      "fields": [
+        "day",
+        "hour",
+        "minute",
+        "second",
+        "time_scale",
+        "frozen"
+      ]
+    },
+    {
+      "name": "gameplay.world.weather_changed",
+      "source": "server gameplay",
+      "fields": [
+        "weather",
+        "previous_weather",
+        "transition_s",
+        "cycle"
+      ]
+    },
+    {
+      "name": "gameplay.world.density_changed",
+      "source": "server gameplay",
+      "fields": [
+        "channel",
+        "value"
+      ]
+    },
+    {
+      "name": "gameplay.world.changed",
+      "source": "server gameplay",
+      "fields": [
+        "world snapshot"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.registered",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "model",
+        "owner",
+        "plate",
+        "actor",
+        "temporary?"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.transferred",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.plate_changed",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "plate",
+        "previous"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.key_granted",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "character_id",
+        "session?"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.key_revoked",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "character_id",
+        "session?"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.lock_changed",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "locked"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.condition_changed",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "condition",
+        "previous"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.destroyed",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "generation"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.repaired",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "condition"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.spawned",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "generation",
+        "model",
+        "location"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.despawned",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "generation",
+        "reason",
+        "location"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.entered",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "generation",
+        "character_id",
+        "session?",
+        "seat"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.left",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "generation",
+        "character_id",
+        "session?",
+        "seat",
+        "reason"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.removed",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "reason?"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.damaged",
+      "source": "server gameplay",
+      "fields": [
+        "vehicle_id",
+        "health",
+        "previous",
+        "condition",
+        "wrecked",
+        "generation?",
+        "character_id?",
+        "session?"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.model_granted",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "grant"
+      ]
+    },
+    {
+      "name": "gameplay.vehicle.model_revoked",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "grant"
+      ]
+    },
+    {
+      "name": "gameplay.instance.entered",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "instance",
+        "interior_id",
+        "property_id",
+        "location?",
+        "previous"
+      ]
+    },
+    {
+      "name": "gameplay.instance.left",
+      "source": "server gameplay",
+      "fields": [
+        "character_id",
+        "session?",
+        "instance",
+        "reason"
+      ]
+    }
+  ]
+}

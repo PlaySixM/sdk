@@ -1,0 +1,1 @@
+This interface package contains newly written adapter code and public-facing method descriptions. The MSix host-supplied bridge and native server implementation are separate dependencies. No MSix implementation, third-party UI library, proprietary game asset or game binary is bundled. The Node.js runtime used for tests has its own licence.

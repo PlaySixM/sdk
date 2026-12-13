@@ -1,0 +1,553 @@
+{
+  "version": 1,
+  "methods": [
+    {
+      "name": "msix.players.vitals",
+      "permission": "vitals.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "vitals",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.spawn_points",
+      "permission": "vitals.read",
+      "input": {},
+      "returns": "array of {name, location}",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.damage",
+      "permission": "vitals.manage",
+      "input": {
+        "character_id": "string",
+        "amount": "integer 1-1000000",
+        "cause": "string 1-64",
+        "source": "string 0-128?",
+        "request_key": "string?"
+      },
+      "returns": "vitals + health_lost, armor_lost, killed, replayed",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.heal",
+      "permission": "vitals.manage",
+      "input": {
+        "character_id": "string",
+        "amount": "integer 1-1000000"
+      },
+      "returns": "vitals",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.set_armor",
+      "permission": "vitals.manage",
+      "input": {
+        "character_id": "string",
+        "armor": "integer 0-max"
+      },
+      "returns": "vitals",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.kill",
+      "permission": "vitals.manage",
+      "input": {
+        "character_id": "string",
+        "cause": "string 1-64",
+        "source": "string?"
+      },
+      "returns": "vitals",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.respawn",
+      "permission": "vitals.manage",
+      "input": {
+        "character_id": "string",
+        "location": "{x, y, z, heading?, world?}?",
+        "spawn_point": "string?",
+        "force": "boolean?"
+      },
+      "returns": "vitals + location",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.state",
+      "permission": "world.read",
+      "input": {},
+      "returns": "world snapshot",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.capabilities",
+      "permission": "world.read",
+      "input": {},
+      "returns": "{weathers, density_channels, clock}",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.set_time",
+      "permission": "world.manage",
+      "input": {
+        "hour": "integer 0-23",
+        "minute": "integer 0-59",
+        "second": "integer 0-59?"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.set_time_scale",
+      "permission": "world.manage",
+      "input": {
+        "scale": "number 0.001-3600"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.freeze_time",
+      "permission": "world.manage",
+      "input": {
+        "frozen": "boolean"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.set_weather",
+      "permission": "world.manage",
+      "input": {
+        "weather": "published weather name",
+        "transition_s": "integer 0-max?"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.set_weather_cycle",
+      "permission": "world.manage",
+      "input": {
+        "stages": "array of {weather, duration_s 10-604800, transition_s?}"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.set_density",
+      "permission": "world.manage",
+      "input": {
+        "channel": "published channel",
+        "value": "number 0-1"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.models",
+      "permission": "vehicles.read",
+      "input": {},
+      "returns": "model id -> {label, category, seats, metadata, support, restricted, tags, asset?, key?, max_speed_mps?}",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.model_key",
+      "permission": "vehicles.read",
+      "input": {
+        "asset": "string 1-64 (game model name)"
+      },
+      "returns": "\"0x\" + 16 hex digits",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.register",
+      "permission": "vehicles.admin",
+      "input": {
+        "character_id": "string?",
+        "owner": "{kind, id}?",
+        "model": "catalogue id",
+        "plate": "string?",
+        "metadata": "table?",
+        "request_key": "string?"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.get",
+      "permission": "vehicles.read",
+      "input": {
+        "vehicle_id": "string"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.by_plate",
+      "permission": "vehicles.read",
+      "input": {
+        "plate": "string"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.owned",
+      "permission": "vehicles.read",
+      "input": {
+        "character_id": "string?",
+        "owner": "{kind, id}?"
+      },
+      "returns": "array of vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.transfer",
+      "permission": "vehicles.admin",
+      "input": {
+        "vehicle_id": "string",
+        "to_character": "string?",
+        "to": "{kind, id}?",
+        "expected": "{kind, id}?"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.set_plate",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "plate": "string"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.set_metadata",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "metadata": "table"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.grant_key",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "character_id": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.revoke_key",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "character_id": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.keys",
+      "permission": "vehicles.read",
+      "input": {
+        "vehicle_id": "string"
+      },
+      "returns": "array of character id",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.has_access",
+      "permission": "vehicles.read",
+      "input": {
+        "vehicle_id": "string",
+        "character_id": "string"
+      },
+      "returns": "boolean",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.set_locked",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "locked": "boolean"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.remove",
+      "permission": "vehicles.admin",
+      "input": {
+        "vehicle_id": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.set_condition",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "condition": "integer 0-max"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.repair",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.spawn",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "location": "{x, y, z, heading?, world?}",
+        "bound_to": "character id?",
+        "idle_despawn_s": "integer 0-604800?"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.spawn_temporary",
+      "permission": "vehicles.manage",
+      "input": {
+        "character_id": "string?",
+        "owner": "{kind, id}?",
+        "model": "catalogue id",
+        "location": "{x, y, z, heading?, world?}",
+        "bound_to": "character id?",
+        "idle_despawn_s": "integer 0-604800?",
+        "plate": "string?",
+        "metadata": "table?"
+      },
+      "returns": "vehicle (temporary = true)",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.despawn",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "reason": "string?"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.move",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "generation": "decimal string",
+        "location": "{x, y, z, heading?, world?}"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.drive",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "generation": "decimal string",
+        "character_id": "string (seat 0)",
+        "location": "{x, y, z, heading?, world?}",
+        "motion": "{pitch?, roll?, vx?, vy?, vz?, yaw_rate?}?"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.report_damage",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "generation": "decimal string",
+        "character_id": "string (seat 0)",
+        "health": "{engine?, body?, tank?} integers 0-1000",
+        "wrecked": "boolean?"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.set_health",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "health": "{engine?, body?, tank?} integers 0-1000"
+      },
+      "returns": "vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.grant_model",
+      "permission": "vehicles.admin",
+      "input": {
+        "character_id": "string",
+        "grant": "model id or model tag"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.revoke_model",
+      "permission": "vehicles.admin",
+      "input": {
+        "character_id": "string",
+        "grant": "model id or model tag"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.model_entitlements",
+      "permission": "vehicles.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "array of string",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.may_drive",
+      "permission": "vehicles.read",
+      "input": {
+        "character_id": "string",
+        "model": "catalogue id"
+      },
+      "returns": "boolean",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.spawned",
+      "permission": "vehicles.read",
+      "input": {},
+      "returns": "array of vehicle",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.enter",
+      "permission": "vehicles.manage",
+      "input": {
+        "vehicle_id": "string",
+        "generation": "decimal string",
+        "character_id": "string",
+        "seat": "integer 0-(seats-1)"
+      },
+      "returns": "seat",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.leave",
+      "permission": "vehicles.manage",
+      "input": {
+        "character_id": "string",
+        "reason": "string?"
+      },
+      "returns": "seat",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.seat_of",
+      "permission": "vehicles.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "seat or nil",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.of",
+      "permission": "instances.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "placement",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.members",
+      "permission": "instances.read",
+      "input": {
+        "instance": "string"
+      },
+      "returns": "array of character id",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.list",
+      "permission": "instances.read",
+      "input": {},
+      "returns": "array of {instance, interior_id, members}",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.place",
+      "permission": "instances.manage",
+      "input": {
+        "character_id": "string",
+        "instance": "string 1-160",
+        "interior_id": "string?",
+        "location": "{x, y, z, heading?, world?}?"
+      },
+      "returns": "placement",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.return_to_world",
+      "permission": "instances.manage",
+      "input": {
+        "character_id": "string",
+        "location": "{x, y, z, heading?, world?}?"
+      },
+      "returns": "placement",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.enter_property",
+      "permission": "instances.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string"
+      },
+      "returns": "placement + location (the entry)",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.instances.exit_property",
+      "permission": "instances.manage",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "placement + location (the exit)",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.player_pose",
+      "permission": "world.read",
+      "input": {
+        "session": "string"
+      },
+      "returns": "pose or nil",
+      "status": "server tested"
+    }
+  ]
+}
