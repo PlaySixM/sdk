@@ -35,12 +35,40 @@
 ---@class SixMPlayers
 ---@field vitals fun(query:{character_id:string}):table
 ---@field status fun(query:{session:string}):SixMPlayerStatus?
+---@field allowed fun(query:{session:string, permission:string}):boolean  -- 0.2.38, permission sixm.players.permissions
+---@field notify fun(message:{session:string, text:string}):boolean
+---@class SixMUiCall
+---@field method string
+---@field params table
+---@field session string
+---@field account_id string
+---@field character_id string?
+---@field name string
+---@field display_name string
+---@field ui string?
 ---@class SixMUi
 ---@field send fun(message:{session:string, name:string, data:table, nulls:string[]?}):boolean
+---@field register_method fun(spec:{method:string, command:string?, export:string?}):boolean  -- 0.2.38, permission ui.methods
+---@field unregister_method fun(method:string):boolean
+---@field call fun():SixMUiCall  -- inside the command that serves a page method
+---@field error fun(code:string, message:string?):table  -- return it to refuse a page call
+---@field emit fun(event:{name:string, data:table?, to:(string|string[])?, character_id:string?, ui:string?}):integer  -- permission ui.events
+---@class SixMStore  -- 0.2.38, permission store: a key-value store per resource
+---@field get fun(key:string):any
+---@field set fun(key:string, value:any, options:{ttl_s:integer?, if_absent:boolean?}?):boolean
+---@field delete fun(key:string):boolean
+---@field incr fun(key:string, by:integer?, options:{ttl_s:integer?}?):integer
+---@field set_many fun(values:table<string, any>, options:{ttl_s:integer?}?):integer
+---@field delete_many fun(keys:string[]):integer
+---@field keys fun(query:{prefix:string?, cursor:string?, limit:integer?}?):{keys:string[], next_cursor:string?}
+---@class SixMTime
+---@field now_ms fun():integer  -- milliseconds since the server started (monotonic)
 ---@class SixMServer
 ---@field world SixMWorld
 ---@field vehicles SixMVehicles
 ---@field players SixMPlayers
 ---@field ui SixMUi
+---@field store SixMStore
+---@field time SixMTime
 ---@type SixMServer
 msix = msix

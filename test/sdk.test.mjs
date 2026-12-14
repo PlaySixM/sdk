@@ -35,3 +35,15 @@ test("operator roles inherit from a defined role and each in-game command has on
   assert.equal(new Set(all).size, all.length);
   assert.ok(ops.commands.every(c=>c.permission.startsWith("sixm.operators.")));
 });
+test("the Lua test harness is plain ASCII and offers test() with its assertions", async () => {
+  const text = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  assert.ok(/^[\x09\x0a\x0d\x20-\x7e]*$/.test(text), "ASCII only: the server compiles this file in");
+  for (const name of ["function test.eq", "function test.ok", "function test.fails", "function Server:ui", "function Server:advance"])
+    assert.ok(text.includes(name), name);
+});
+test("0.2.38 Lua functions name their permissions", async () => {
+  const api = await load("gameplay.json");
+  for (const [name, permission] of [["msix.players.allowed", "sixm.players.permissions"], ["msix.store.incr", "store"],
+                                    ["msix.ui.register_method", "ui.methods"], ["msix.ui.emit", "ui.events"]])
+    assert.equal(api.methods.find(m => m.name === name)?.permission, permission, name);
+});

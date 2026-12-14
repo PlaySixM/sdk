@@ -11,9 +11,18 @@ Run `node --test test/*.test.mjs` with Node.js 20 or newer.
 | `api/ui.json` | Methods and events available to in-game UI pages: lobby chat, the player list and the HUD wallet |
 | `api/operators.json` | Server operator roles, their permissions and the commands that manage them |
 | `lua/sixm.lua` | Editor annotations for the Lua API |
+| `lua/sixm_test.lua` | The offline test harness for resources (SixM 0.2.38): `lua5.4 lua/sixm_test.lua <resource folder>` runs its `test.lua` |
 | `ui/` | `connect()` for the UI bridge, with type hints |
 
 A Lua resource runs in the server's embedded Lua environment. The server operator must grant its requested permissions. Server-authoritative vehicle records and seat leases have automated integration coverage. In-game vehicle creation, animation, passenger presentation and custom asset registration remain experimental or unavailable on some hosts.
+
+### New in 0.2.38
+
+- **Developer tools in the server:** `sixm-server --new-resource <id> [--ui]` creates a resource with tests (and a page), `--test-resource <folder>` runs its `test.lua`, `--check-resources <folder>` checks manifests, dependencies, Lua syntax and grants. Console: `resource info <id>` and `resource watch on` (hot reload).
+- **Test harness:** `lua/sixm_test.lua`, the same file the server runs. Each test case gets a fresh fake server with a clock, players, the store, page calls and captured messages. See the [API reference](https://github.com/PlaySixM/docs/blob/main/developers/api-reference.md#testing).
+- **Lua:** `msix.store.*` (a key-value store per resource, permission `store`), `msix.ui.register_method`, `msix.ui.call`, `msix.ui.error` and `msix.ui.emit` (pages that call your resource and receive its events, permissions `ui.methods` and `ui.events`), `msix.players.allowed` (a player's server permissions, permission `sixm.players.permissions`).
+- **Player commands from the chat:** a command listed in `[player_commands] allowed` runs when a player types `/name`.
+- Guides: [developers](https://github.com/PlaySixM/docs/blob/main/developers/README.md) in the docs repository.
 
 ### New in 0.2.37
 
