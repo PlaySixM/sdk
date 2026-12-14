@@ -592,6 +592,151 @@
       },
       "returns": "true",
       "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.allowed",
+      "permission": "sixm.players.permissions",
+      "input": {
+        "session": "string",
+        "permission": "string, 1-64 of [a-z0-9._-], no wildcards"
+      },
+      "returns": "boolean: the player's server roles hold the permission (operators and custom roles included); false for an unknown session",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.players.notify",
+      "permission": "players.notify",
+      "input": {
+        "session": "string",
+        "text": "string, 1-1000 bytes"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.time.now_ms",
+      "permission": "none",
+      "input": {},
+      "returns": "integer milliseconds since the server started (monotonic)",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.store.get",
+      "permission": "store",
+      "input": {
+        "key": "string, 1-128 bytes"
+      },
+      "returns": "the value or nil",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.store.set",
+      "permission": "store",
+      "input": {
+        "key": "string",
+        "value": "any value, at most 64 KiB of JSON",
+        "options": "{ttl_s?, if_absent?}?"
+      },
+      "returns": "true, or false when if_absent and the key exists",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.store.delete",
+      "permission": "store",
+      "input": {
+        "key": "string"
+      },
+      "returns": "true when the key existed",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.store.incr",
+      "permission": "store",
+      "input": {
+        "key": "string",
+        "by": "integer? (1)",
+        "options": "{ttl_s?}? (applies when the key is created)"
+      },
+      "returns": "the new integer value",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.store.set_many",
+      "permission": "store",
+      "input": {
+        "values": "table of up to 100 keys",
+        "options": "{ttl_s?}?"
+      },
+      "returns": "the number of keys written",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.store.delete_many",
+      "permission": "store",
+      "input": {
+        "keys": "array of up to 100 keys"
+      },
+      "returns": "the number of keys deleted",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.store.keys",
+      "permission": "store",
+      "input": {
+        "prefix": "string?",
+        "cursor": "string?",
+        "limit": "integer 1-1000?"
+      },
+      "returns": "{keys, next_cursor}",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.ui.register_method",
+      "permission": "ui.methods",
+      "input": {
+        "method": "string under the resource id",
+        "command": "a command this resource registered (or export, on servers with a newer scripting library)"
+      },
+      "returns": "true",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.ui.unregister_method",
+      "permission": "ui.methods",
+      "input": {
+        "method": "string"
+      },
+      "returns": "true when this resource served it",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.ui.call",
+      "permission": "ui.methods",
+      "input": {},
+      "returns": "{method, params, session, account_id, character_id?, name, display_name, ui?} of the page call being served",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.ui.error",
+      "permission": "none",
+      "input": {
+        "code": "string [a-z0-9_]{1,64}",
+        "message": "string?"
+      },
+      "returns": "a value the handler returns to refuse the call",
+      "status": "alpha server contract, SixM 0.2.38"
+    },
+    {
+      "name": "msix.ui.emit",
+      "permission": "ui.events",
+      "input": {
+        "name": "string under the resource id",
+        "data": "table?",
+        "to": "session, sessions or \"all\" (or character_id)",
+        "ui": "page id?"
+      },
+      "returns": "the number of players",
+      "status": "alpha server contract, SixM 0.2.38"
     }
   ]
 }
