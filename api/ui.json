@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "methods": [
+    {
+      "name": "online.chat.send",
+      "permission": "app.call:online.chat.send",
+      "params": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "string"
+      },
+      "notes": "SixM Online lobby chat: send a message (1-120 characters after cleaning) to everyone on the server. One a second. A text starting with / is a command (/help lists yours): the server answers only you, with an online.chat event of kind reply, and refuses commands you may not use.",
+      "example": {
+        "params": {
+          "text": "hi"
+        },
+        "result": "sent"
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players",
+      "permission": "app.call:online.players",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "notes": "SixM Online: the names of everyone on the server, one per line.",
+      "example": {
+        "params": null,
+        "result": "Ana\nBo"
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.list",
+      "permission": "app.call:online.players.list",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "server",
+          "capacity",
+          "players"
+        ],
+        "properties": {
+          "server": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "voice",
+                "me"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ping_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                "voice": {
+                  "type": "string",
+                  "enum": [
+                    "unavailable",
+                    "off",
+                    "on",
+                    "talking"
+                  ]
+                },
+                "me": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "developer",
+                    "moderator",
+                    "viewer"
+                  ]
+                }
+              }
+            }
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "profile": {
+            "type": "string"
+          },
+          "realm": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online player list (Page Up): the server's name and capacity, and every player on it sorted by name: name, ping_ms (the round trip that player's own client reports; absent when unknown), voice (unavailable: no voice chat, off, on, talking) me (your own row) and role (server operators only: owner, admin, developer, moderator or viewer). Untrusted text.",
+      "example": {
+        "params": null,
+        "result": {
+          "server": "SixM Online",
+          "players": [
+            {
+              "name": "Ana",
+              "ping_ms": 38,
+              "voice": "talking",
+              "me": true
+            },
+            {
+              "name": "Bo",
+              "voice": "unavailable",
+              "me": false,
+              "role": "moderator"
+            }
+          ],
+          "capacity": 16,
+          "profile": "online",
+          "realm": "official"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.wallet",
+      "permission": "app.call:online.wallet",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object"
+      },
+      "notes": "the local character's cash as the game counts it (null when unknown). Answered by the game client; the server is not involved.",
+      "example": {
+        "params": null,
+        "result": {
+          "cash": 500
+        }
+      },
+      "status": "alpha UI contract"
+    }
+  ],
+  "events": [
+    {
+      "name": "online.chat",
+      "permission": "script.events:online.chat",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "developer",
+              "moderator",
+              "viewer"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notice",
+              "reply"
+            ]
+          }
+        }
+      },
+      "notes": "SixM Online lobby chat: {from, text} for every message sent on the server, including your own; role when the sender is a server operator; kind notice for a server announcement (from SERVER) and reply for the answer to your own / command.",
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.notify",
+      "permission": "script.events:online.notify",
+      "schema": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      },
+      "notes": "A short player notification from a server resource: a toast for 6 s (at most 3), unless the game shows notifications itself (session native.notifications).",
+      "example": {
+        "text": "You joined Marina Steps. Walk into the start area."
+      },
+      "status": "alpha UI contract"
+    }
+  ]
+}

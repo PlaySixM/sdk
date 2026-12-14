@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "notes": "Operator roles of a SixM server. Each role is also a server role (sixm-<role>) whose permissions its in-game commands run with. Roles inherit from the role named in inherits.",
+  "roles": [
+    {
+      "name": "viewer",
+      "server_role": "sixm-viewer",
+      "inherits": null,
+      "permissions": [
+        "sixm.view",
+        "server.status",
+        "players.list"
+      ],
+      "in_game": [
+        "view"
+      ]
+    },
+    {
+      "name": "moderator",
+      "server_role": "sixm-moderator",
+      "inherits": "viewer",
+      "permissions": [
+        "sixm.moderate",
+        "players.kick",
+        "bans.read",
+        "bans.manage",
+        "server.announce"
+      ],
+      "in_game": [
+        "view",
+        "moderate"
+      ]
+    },
+    {
+      "name": "developer",
+      "server_role": "sixm-developer",
+      "inherits": "viewer",
+      "permissions": [
+        "sixm.configure",
+        "resources.list",
+        "resources.manage"
+      ],
+      "in_game": [
+        "view",
+        "configure"
+      ]
+    },
+    {
+      "name": "admin",
+      "server_role": "sixm-admin",
+      "inherits": "moderator",
+      "permissions": [
+        "sixm.configure",
+        "resources.list",
+        "resources.manage"
+      ],
+      "in_game": [
+        "view",
+        "moderate",
+        "configure"
+      ]
+    },
+    {
+      "name": "owner",
+      "server_role": "sixm-owner",
+      "inherits": "admin",
+      "permissions": [
+        "sixm.team",
+        "sixm.security",
+        "allowlist.read",
+        "allowlist.manage",
+        "sixm.operators.read"
+      ],
+      "in_game": [
+        "view",
+        "moderate",
+        "configure"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "name": "operator set",
+      "permission": "sixm.operators.manage",
+      "usage": "operator set <sxm_id or name> <role> [local|website]"
+    },
+    {
+      "name": "operator remove",
+      "permission": "sixm.operators.manage",
+      "usage": "operator remove <sxm_id or name> [source]"
+    },
+    {
+      "name": "operator list",
+      "permission": "sixm.operators.read",
+      "usage": "operator list",
+      "returns": "JSON: operators (id, role, source, name, permissions) and in-game commands (name, permission, usage)"
+    }
+  ],
+  "in_game_commands": {
+    "view": [
+      "/players",
+      "/serverinfo"
+    ],
+    "moderate": [
+      "/kick",
+      "/ban",
+      "/unban",
+      "/bans",
+      "/mute",
+      "/unmute",
+      "/announce"
+    ],
+    "configure": [
+      "/time",
+      "/weather",
+      "/density",
+      "/voicerange",
+      "/resource restart"
+    ],
+    "everyone": [
+      "/help"
+    ]
+  }
+}

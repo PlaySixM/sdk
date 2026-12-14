@@ -12,16 +12,35 @@
 ---@field heading number
 ---@field moving boolean
 ---@field speed_mps number
+---@class SixMVisiblePlayer
+---@field session string
+---@field player string
+---@field entity string
+---@field visibility_generation string
+---@field x number
+---@field y number
+---@field z number
+---@field heading number
+---@field speed_mps number
+---@class SixMPlayerStatus
+---@field ping_ms integer?
+---@field role ("owner"|"admin"|"developer"|"moderator"|"viewer")?
 ---@class SixMWorld
 ---@field player_pose fun(query:{session:string}):SixMPose?
+---@field visible_players fun(query:{session:string}):SixMVisiblePlayer[]?
 ---@class SixMVehicles
 ---@field seat_of fun(query:{character_id:string}):table?
 ---@field get fun(query:{vehicle_id:string}):table
+---@field spawn_driven fun(request:{character_id:string, model:string, location:{x:number, y:number, z:number, heading:number, world:string}, idle_despawn_s:integer?, replace:string?, generation:string?}):{vehicle_id:string, generation:string}
 ---@class SixMPlayers
 ---@field vitals fun(query:{character_id:string}):table
+---@field status fun(query:{session:string}):SixMPlayerStatus?
+---@class SixMUi
+---@field send fun(message:{session:string, name:string, data:table, nulls:string[]?}):boolean
 ---@class SixMServer
 ---@field world SixMWorld
 ---@field vehicles SixMVehicles
 ---@field players SixMPlayers
+---@field ui SixMUi
 ---@type SixMServer
 msix = msix

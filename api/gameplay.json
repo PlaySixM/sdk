@@ -548,6 +548,50 @@
       },
       "returns": "pose or nil",
       "status": "server tested"
+    },
+    {
+      "name": "msix.players.status",
+      "permission": "sixm.players.status",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{ping_ms?, role?}: the round trip the player's own client reports (absent when unknown) and the operator role (owner, admin, developer, moderator or viewer; absent for players); nil for an unknown session",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.world.visible_players",
+      "permission": "world.read",
+      "input": {
+        "session": "string"
+      },
+      "returns": "array of {session, player, entity, visibility_generation, x, y, z, heading, speed_mps} for active remote players in the session's replicated area of interest, or nil",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.vehicles.spawn_driven",
+      "permission": "vehicles.manage",
+      "input": {
+        "character_id": "string",
+        "model": "catalogue id",
+        "location": "{x, y, z, heading, world}",
+        "idle_despawn_s": "integer 0-86400?",
+        "replace": "vehicle id?",
+        "generation": "decimal string (with replace)"
+      },
+      "returns": "{vehicle_id, generation}: a temporary car bound to the character with the character in seat 0; replace retires an empty car of the same character and resource in the same call",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.ui.send",
+      "permission": "sixm.ui.send",
+      "input": {
+        "session": "string",
+        "name": "string ^online\\.[a-z0-9_.]{1,60}$",
+        "data": "table with string keys",
+        "nulls": "array of top-level keys sent as JSON null?"
+      },
+      "returns": "true",
+      "status": "alpha server contract"
     }
   ]
 }
