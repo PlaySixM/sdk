@@ -14,14 +14,14 @@ permissions = ["commands.register", "store", "ui.methods", "ui.events"]
 "gameplay.characters" = "^2.0"
 
 [client]
-ui = ["ui/shop"]          # page folders the server sends to players (0.2.38, up to 4)
+ui = ["ui/shop"]          # page folders the server sends to players (0.2.39, up to 4)
 ```
 
 Offline tests live in `test.lua` next to `resource.toml`, outside the `scripts` list. `sixm-server --test-resource <folder>` runs them, and so does `lua5.4 lua/sixm_test.lua <folder>` from this SDK without a server. `sixm-server --check-resources <folder>` checks manifests, dependencies, Lua syntax and grants.
 
 A UI resource manifest uses JSON. `id` identifies the page, `title` labels the view, `version` identifies the release, `entry` selects a local HTML file, and `permissions` lists requested bridge operations. The minimal example has an empty permission list. Method permissions use `app.call:<method>`; event subscriptions use `app.events:<event>`, and events a server resource sends with `msix.ui.send` use `script.events:<event>`. `api/ui.json` lists the server's own methods and events with their permissions. A page that talks to its own resource requests `app.call:<resource id>.*` and `app.events:<resource id>.*`; the resource serves the methods with `msix.ui.register_method` and sends the events with `msix.ui.emit`. The optional `sixm` object sets `kind` (`panel`, `fullscreen` or `hud`), `width`, `height` and a `hotkey` (F2 to F12). Unsubscribe when a view closes. An allowed UI method must still authorize the acting player on the server: the handler reads the caller from `msix.ui.call()`, never from the page's params.
 
-A page the server sends to players (`[client] ui`) may request only `app.call:<its resource id>.*`, `app.events:<its resource id>.*` and `ui.focus`. Its files are checked by SHA-256. The server side of this is in SixM 0.2.38; the in-game display of server-sent pages arrives in a later game client.
+A page the server sends to players (`[client] ui`) may request only `app.call:<its resource id>.*`, `app.events:<its resource id>.*` and `ui.focus`. Its files are checked by SHA-256. The server side of this is in SixM 0.2.39 (the published 0.2.38 server ignores `[client]` with a warning); the in-game display of server-sent pages arrives in a later game client.
 
 `api/events.json` covers server events. For example, the UI host can also receive `session.loading` and `session.spawned` if the runtime supplies them. Subscribe only to the events your server and host advertise. The host's network and content security policies remain in effect.
 

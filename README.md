@@ -1,6 +1,6 @@
 # SixM community SDK
 
-This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.39. A running server or game is optional for development.
+This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.39, which is being tested; the published release is 0.2.38. A running server or game is optional for development.
 
 New here? The [quickstart](https://github.com/PlaySixM/docs/blob/main/developers/quickstart.md) runs your first resource on a local server in about five minutes.
 
@@ -113,7 +113,7 @@ Not released yet. Planned for SixM 0.2.40; not in the catalogue until it ships:
 
 - **Lua:** the per-resource key-value store (`msix.store.get`, `set`, `delete`, `incr`, `set_many`, `delete_many`, `keys`; permission `store`), page methods and events for a resource's own pages (`msix.ui.register_method`, `unregister_method`, `call`, `error`, `emit`; permissions `ui.methods` and `ui.events`) and `msix.players.allowed` (permission `sixm.players.permissions`).
 - **Test kit:** `lua/sixm_test.lua`, the same harness as `sixm-server --test-resource`, for continuous integration with a plain Lua 5.4.
-- **Manifests:** `[dependencies]` with version ranges, and `[client] ui` for pages the server sends to players. See [manifest.md](manifest.md).
+- **Manifests:** `[dependencies]` with version ranges. See [manifest.md](manifest.md). (`[client] ui`, pages the server sends to players, came in 0.2.39: the 0.2.38 server ignores it.)
 - **Server tools:** `sixm-server --new-resource`, `--test-resource` and `--check-resources`, `resource watch on` (hot reload) and `resource info <id>`. Server modes (`mode = "roleplay"`) are described in the [developer guides](https://github.com/PlaySixM/docs/blob/main/developers/server-modes.md).
 
 ### New in 0.2.37
