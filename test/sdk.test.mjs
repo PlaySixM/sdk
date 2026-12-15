@@ -34,6 +34,26 @@ test("0.2.38 store, page and permission methods are catalogued and annotated", a
     assert.ok(lua.includes(`\nfunction ${name}(`), name);
   }
 });
+test("0.2.40 HTTP and creator-look methods and events are catalogued and annotated", async () => {
+  const api = await load("gameplay.json"), events = await load("events.json"), ns = await load("namespaces.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const expected = {
+    "msix.http.request": "http.request", "msix.http.result": "http.request", "msix.http.poll": "http.request",
+    "msix.http.cancel": "http.request", "msix.http.allowed": "http.request",
+    "msix.looks.people": "sixm.looks", "msix.looks.expect": "sixm.looks",
+  };
+  for (const [name, permission] of Object.entries(expected)) {
+    const m = api.methods.find(m=>m.name===name);
+    assert.ok(m, name); assert.equal(m.permission, permission, name); assert.equal(m.since, "0.2.40", name);
+    assert.ok(lua.includes(`\nfunction ${name}(`), name);
+  }
+  for (const name of ["http.response", "sixm.combat.hit", "sixm.wanted.changed"])
+    assert.ok(events.events.some(e=>e.name===name), name);
+  for (const name of ["msix.http", "msix.looks"]) assert.ok(ns.namespaces.some(n=>n.name===name), name);
+  const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  for (const fn of ["function Server:http(", "function Server:http_flush(", "function Server:http_requests("])
+    assert.ok(kit.includes(fn), fn);
+});
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.match(kit, /lua5\.4 sixm_test\.lua/);

@@ -12,7 +12,7 @@ body:
     attributes:
       label: SixM version
       description: The launcher version (Settings), or the server's `VERSION` file / `sixm status`.
-      placeholder: "0.2.38"
+      placeholder: "0.2.40"
     validations:
       required: true
   - type: input

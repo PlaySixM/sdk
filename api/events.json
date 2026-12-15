@@ -331,6 +331,40 @@
         "instance",
         "reason"
       ]
+    },
+    {
+      "name": "http.response",
+      "source": "server (info.source == \"host\"; resources can emit an event with this name, so check it)",
+      "fields": [
+        "id",
+        "resource"
+      ]
+    },
+    {
+      "name": "sixm.combat.hit",
+      "source": "server combat (gameplay.toml [combat]); after each accepted hit between players",
+      "fields": [
+        "attacker_session",
+        "victim_session",
+        "attacker",
+        "victim",
+        "kind",
+        "damage",
+        "killed"
+      ]
+    },
+    {
+      "name": "sixm.wanted.changed",
+      "source": "server combat (gameplay.toml [combat] wanted level)",
+      "fields": [
+        "session",
+        "character_id",
+        "level",
+        "was",
+        "source",
+        "origin_session",
+        "reason"
+      ]
     }
   ]
 }

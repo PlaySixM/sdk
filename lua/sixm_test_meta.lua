@@ -28,6 +28,21 @@ function Server:dependency(id, spec) end
 ---@return SixMTestServer
 function Server:config(overrides) end
 
+---A backend for msix.http: requests whose URL starts with `prefix` go to `handler(request)`.
+---URLs without a route are refused with "not_allowed:", like a server owner's allow list.
+---Responses arrive (as the http.response event) on the next s:advance() or s:http_flush().
+---@param prefix string "https://api.example.com/v1/"
+---@param handler fun(request: {id: integer, url: string, method: string, headers: table, body: string?, json: any}): {status: integer?, body: string?, json: any, headers: table?, code: string?, error: string?}
+---@return SixMTestServer
+function Server:http(prefix, handler) end
+
+---Delivers the msix.http responses that are waiting (s:advance does it too).
+function Server:http_flush() end
+
+---The msix.http requests the resource made, in order.
+---@return {id: integer, url: string, method: string, headers: table, body: string?, json: any}[]
+function Server:http_requests() end
+
 ---Models a server that did not grant this permission.
 ---@param permission string
 ---@return SixMTestServer
