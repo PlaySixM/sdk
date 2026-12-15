@@ -1,5 +1,30 @@
-# Contributing to SixM sdk
+# Contributing to the SixM SDK
 
-Start with a small reproducible issue, then submit a focused change and the test that exercises it. Follow the commands in README.md. Use synthetic identifiers in examples. Describe which behavior has been verified on a real server or launcher. Include dependency origin, version and licence for every proposed new dependency.
+Reports that the SDK and a real server disagree are the most useful contribution: a function whose
+arguments, result, permission or errors differ from `api/*.json`, a missing event, a test kit that
+accepts what a server refuses. Open an issue with the server version and the smallest resource
+that shows it. The [general guidelines](https://github.com/PlaySixM/.github/blob/main/CONTRIBUTING.md)
+apply.
 
-Submit only original material you control or material with documented compatible distribution rights. Game files, binary plugins and private user data are excluded. Maintainers review permissions, authentication and release changes before merge. Contributions open once licensing and repository access are approved.
+## How the SDK fits together
+
+- `api/*.json` is the catalogue. Everything else follows from it.
+- `lua/sixm.lua` (the editor annotations) is generated from the catalogue by
+  `tools/generate-lua.mjs`. Change `api/*.json`, then run `node tools/generate-lua.mjs`. Do not
+  edit `lua/sixm.lua` by hand.
+- `lua/sixm_test.lua` is the offline test kit. It follows the server's rules, so a change here
+  should come with a test and, where possible, a note of what a real server did.
+- The [docs](https://github.com/PlaySixM/docs) reference pages are generated from this catalogue
+  too.
+
+## Check your change
+
+With Node.js 20 or newer:
+
+```sh
+node --test test/*.test.mjs
+node tools/generate-lua.mjs --check     # fails if lua/sixm.lua is out of date
+```
+
+The SDK does not have a licence yet (see [LICENSE](LICENSE)). Until it does, pull requests are
+reviewed as proposals.
