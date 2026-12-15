@@ -592,6 +592,148 @@
       },
       "returns": "true",
       "status": "alpha server contract"
+    },
+    {
+      "name": "msix.players.allowed",
+      "permission": "sixm.players.permissions",
+      "input": {
+        "session": "string",
+        "permission": "string"
+      },
+      "returns": "true when the player's server roles hold the permission (operator roles and custom roles from server.toml [[roles]]); false for an unknown session",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.get",
+      "permission": "store",
+      "input": {
+        "key": "string, 1-128 bytes, no control characters"
+      },
+      "returns": "the stored value, or nil if absent or expired",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.set",
+      "permission": "store",
+      "input": {
+        "key": "string",
+        "value": "string | number | boolean | table, at most 64 KiB as JSON; nil is refused",
+        "options": "{ttl_s: integer 1-315360000?, if_absent: boolean?}?"
+      },
+      "returns": "true, or false when if_absent and a live key exists; errors too_large: and store_full:",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.delete",
+      "permission": "store",
+      "input": {
+        "key": "string"
+      },
+      "returns": "true if a live key was deleted",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.incr",
+      "permission": "store",
+      "input": {
+        "key": "string",
+        "by": "integer? (default 1, may be negative)",
+        "options": "{ttl_s: integer?}? (applies when the key is created)"
+      },
+      "returns": "integer: the new value; an absent or expired key counts as 0",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.set_many",
+      "permission": "store",
+      "input": {
+        "entries": "table of 1-100 {[key] = value}",
+        "options": "{ttl_s: integer?}?"
+      },
+      "returns": "integer: keys written, in one transaction (all or none)",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.delete_many",
+      "permission": "store",
+      "input": {
+        "keys": "array of up to 100 keys"
+      },
+      "returns": "integer: live keys deleted, in one transaction",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.store.keys",
+      "permission": "store",
+      "input": {
+        "prefix": "string <= 128 bytes?",
+        "cursor": "the previous next_cursor?",
+        "limit": "integer 1-1000? (default 100)"
+      },
+      "returns": "{keys, next_cursor}: live keys in byte order; next_cursor is nil on the last page",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.ui.register_method",
+      "permission": "ui.methods",
+      "input": {
+        "method": "name under the resource id (2-8 dot-separated parts of a-z 0-9 _ -, at most 64 bytes)",
+        "command": "a command this resource registered with msix.commands.register"
+      },
+      "returns": "true; registering again from the same resource replaces the handler. The command route also needs commands.register",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.ui.call",
+      "permission": "ui.methods",
+      "input": {},
+      "returns": "{method, params, session, account_id, character_id?, name, display_name, ui?}: the page call the running command serves; raises outside a page call",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.ui.unregister_method",
+      "permission": "ui.methods",
+      "input": {
+        "method": "string"
+      },
+      "returns": "true if this resource had registered it, else false",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.ui.error",
+      "permission": "none",
+      "input": {
+        "code": "string [a-z0-9_]{1,64}",
+        "message": "string? (cut to 200 bytes)"
+      },
+      "returns": "a value for a method handler to return: the page's call fails with {code, message}",
+      "status": "alpha server contract",
+      "since": "0.2.38"
+    },
+    {
+      "name": "msix.ui.emit",
+      "permission": "ui.events",
+      "input": {
+        "name": "event name under the resource id",
+        "to": "session id | list of up to 1000 session ids | \"all\" (or character_id)",
+        "character_id": "string (or to)",
+        "data": "table? (default {}), at most 4096 bytes of JSON",
+        "ui": "page id? (own resource id or granted in [resource_api.ui])"
+      },
+      "returns": "integer: players the event was delivered to; errors not_online:, too_large:, rate_limited: for a single target",
+      "status": "alpha server contract",
+      "since": "0.2.38"
     }
   ]
 }

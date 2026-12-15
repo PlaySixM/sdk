@@ -17,6 +17,28 @@ test("all exported Lua methods have distinct names and permission gates", async 
   for (const name of ["msix.players.status", "msix.ui.send", "msix.world.visible_players", "msix.vehicles.spawn_driven"])
     assert.ok(api.methods.some(m=>m.name===name), name);
 });
+test("0.2.38 store, page and permission methods are catalogued and annotated", async () => {
+  const api = await load("gameplay.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const expected = {
+    "msix.players.allowed": "sixm.players.permissions",
+    "msix.store.get": "store", "msix.store.set": "store", "msix.store.delete": "store", "msix.store.incr": "store",
+    "msix.store.set_many": "store", "msix.store.delete_many": "store", "msix.store.keys": "store",
+    "msix.ui.register_method": "ui.methods", "msix.ui.unregister_method": "ui.methods", "msix.ui.call": "ui.methods",
+    "msix.ui.error": "none", "msix.ui.emit": "ui.events",
+  };
+  for (const [name, permission] of Object.entries(expected)) {
+    const m = api.methods.find(m=>m.name===name);
+    assert.ok(m, name); assert.equal(m.permission, permission, name); assert.equal(m.since, "0.2.38", name);
+    assert.match(lua, new RegExp(`---@field ${name.split(".").pop()} fun\\(`), name);
+  }
+});
+test("the offline test kit ships with the SDK and runs outside the server", async () => {
+  const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  assert.match(kit, /lua5\.4 sixm_test\.lua/);
+  for (const fn of ["stub", "player", "command", "advance", "messages", "store_get", "ui"])
+    assert.ok(kit.includes(fn), fn);
+});
 test("UI methods and events name their bridge permission", async () => {
   const ui = await load("ui.json");
   const names = [...ui.methods, ...ui.events].map(m=>m.name);

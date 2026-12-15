@@ -35,12 +35,39 @@
 ---@class SixMPlayers
 ---@field vitals fun(query:{character_id:string}):table
 ---@field status fun(query:{session:string}):SixMPlayerStatus?
+---@field allowed fun(query:{session:string, permission:string}):boolean
+---@class SixMUiCall
+---@field method string
+---@field params table
+---@field session string
+---@field account_id string
+---@field character_id string?
+---@field name string
+---@field display_name string
+---@field ui string?
 ---@class SixMUi
 ---@field send fun(message:{session:string, name:string, data:table, nulls:string[]?}):boolean
+---@field register_method fun(route:{method:string, command:string}):boolean
+---@field unregister_method fun(method:string):boolean
+---@field call fun():SixMUiCall
+---@field error fun(code:string, message:string?):table
+---@field emit fun(event:{name:string, data:table?, to:(string|integer|string[]|"all")?, character_id:string?, ui:string?}):integer
+---@class SixMStoreKeys
+---@field keys string[]
+---@field next_cursor string?
+---@class SixMStore
+---@field get fun(key:string):any
+---@field set fun(key:string, value:any, options:{ttl_s:integer?, if_absent:boolean?}?):boolean
+---@field delete fun(key:string):boolean
+---@field incr fun(key:string, by:integer?, options:{ttl_s:integer?}?):integer
+---@field set_many fun(entries:table<string, any>, options:{ttl_s:integer?}?):integer
+---@field delete_many fun(keys:string[]):integer
+---@field keys fun(query:{prefix:string?, cursor:string?, limit:integer?}?):SixMStoreKeys
 ---@class SixMServer
 ---@field world SixMWorld
 ---@field vehicles SixMVehicles
 ---@field players SixMPlayers
 ---@field ui SixMUi
+---@field store SixMStore
 ---@type SixMServer
 msix = msix
