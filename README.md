@@ -1,6 +1,6 @@
 # SixM community SDK
 
-This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.39, which is being tested; the published release is 0.2.38. A running server or game is optional for development.
+This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.40, the published release (launcher and server downloads). A running server or game is optional for development.
 
 New here? The [quickstart](https://github.com/PlaySixM/docs/blob/main/developers/quickstart.md) runs your first resource on a local server in about five minutes.
 
@@ -9,9 +9,9 @@ Run `node --test test/*.test.mjs` with Node.js 20 or newer. The [developer guide
 | File | Describes |
 |---|---|
 | `api/core.json` | The core Lua functions every resource has: events, timers, commands, exports, files, logging, time |
-| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, pages, characters, economy, inventory, shops and property, with arguments, result shapes, required permissions and errors |
+| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, outbound HTTP, pages, creator looks, SixM Online, characters, economy, inventory, shops and property, with arguments, result shapes, required permissions and errors |
 | `api/namespaces.json` | One entry per `msix.*` namespace: a summary, its guide and an example |
-| `api/events.json` | Server session and gameplay events |
+| `api/events.json` | Server session, gameplay, HTTP and combat events |
 | `api/ui.json` | Methods and events available to in-game UI pages: lobby chat, the player list and the HUD wallet |
 | `api/operators.json` | Server operator roles, their permissions and the commands that manage them |
 | `lua/sixm.lua` | Editor annotations (LuaLS / EmmyLua) for the whole `msix.*` API, generated from `api/*.json` by `tools/generate-lua.mjs` |
@@ -94,16 +94,17 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
 
-### Coming in 0.2.40
+### New in 0.2.40
 
-Not released yet. Planned for SixM 0.2.40; not in the catalogue until it ships:
+- **Server pages in the game.** Pages a resource lists under `[client] ui` now open over the game for every player on the server, and their buttons call the resource's Lua. Every page needs an `api.json` that lists each method it calls with the permission `app.call:<method>`, and its code in a `.js` file: inline `<script>` is blocked (`script-src 'self'`). `sixm-server --check-resources` warns about a missing `api.json` or an inline script. See [manifest.md](manifest.md).
+- **Outbound HTTP** (`msix.http`, permission `http.request`): call your own backend over HTTPS from a resource. Requests run off the server tick; the response comes back as the `http.response` event and `msix.http.result(id)`. The server owner lists every reachable URL in `gameplay.toml [http]` and can add secret headers the script never sees. Test offline with `s:http(prefix, handler)`, `s:http_flush()` and `s:http_requests()`. Guide: [Outbound HTTP](https://github.com/PlaySixM/docs/blob/main/developers/http.md).
+- **Lua:** `msix.looks.people` and `msix.looks.expect` (permission `sixm.looks`): the character creator's people and the look a session saved. `msix.players.status` also returns `voice` (`on`, `off` or `talking`) on a server with proximity voice.
+- **Events:** `sixm.combat.hit` after each accepted hit between players and `sixm.wanted.changed` for the shared wanted level (`gameplay.toml [combat]`); `http.response` for `msix.http`. The player's own game is told who killed them and how long their spawn protection lasts.
+- **Activities:** `online.activities` `finish` takes a per-player `cash` and `rp` share (the per-instance caps still apply), a new `start(instance_id)` export sends a lobby with at least `min_players` to its countdown now, and `create` takes `start_when_full = false` for a type's own ready step.
+- **Resources:** the `online` mode adds `online.missions` (co-op missions), `online.social` (emotes and name tags), `online.minigolf` and `online.pool`; the creator's look has a body shape, body type, body parts, face shape and outfit. See [SixM Online for resource developers](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md).
+- **Agent rules:** a rule for pages (a `.js` file and `api.json`) in `AGENTS.md` and the template.
 
-- **Lua:** `msix.looks.people` and `msix.looks.expect` (permission `sixm.looks`): the character creator's people and the look a session saved.
-- **Events:** `sixm.combat.hit` after each accepted hit between players and `sixm.wanted.changed` for the shared wanted level; `player.died` names the `killer`, `player.respawned` carries `protected_ms`.
-- **Activities:** `online.activities` `finish` takes a per-player `cash` and `rp` share (still capped), a new `start(instance_id)` export, and `create` takes `start_when_full`.
-- **Resources:** `online.missions` (co-op missions), `online.social` (emotes and name tags), `online.minigolf`, `online.pool`, and body shape in the creator's look.
-
-### New in 0.2.39
+### New in 0.2.39 (never published; these changes ship in 0.2.40)
 
 - **Lua:** the `msix.online` namespace is catalogued: `msix.online.realm()` (no permission), `msix.online.resources()` (`sixm.online.policy`), `msix.online.set_spawn` and `msix.online.clear_spawn` (`sixm.online.spawn`). Functions that take no fields are annotated without an argument (`msix.world.state()`).
 - **Template:** `template/` and `tools/new-project.*`, `tools/new-resource.*`; `AGENTS.md` and its Claude Code, Copilot and Cursor pointers.
@@ -113,7 +114,7 @@ Not released yet. Planned for SixM 0.2.40; not in the catalogue until it ships:
 
 - **Lua:** the per-resource key-value store (`msix.store.get`, `set`, `delete`, `incr`, `set_many`, `delete_many`, `keys`; permission `store`), page methods and events for a resource's own pages (`msix.ui.register_method`, `unregister_method`, `call`, `error`, `emit`; permissions `ui.methods` and `ui.events`) and `msix.players.allowed` (permission `sixm.players.permissions`).
 - **Test kit:** `lua/sixm_test.lua`, the same harness as `sixm-server --test-resource`, for continuous integration with a plain Lua 5.4.
-- **Manifests:** `[dependencies]` with version ranges. See [manifest.md](manifest.md). (`[client] ui`, pages the server sends to players, came in 0.2.39: the 0.2.38 server ignores it.)
+- **Manifests:** `[dependencies]` with version ranges. See [manifest.md](manifest.md). (`[client] ui`, pages the server sends to players, came after 0.2.38: the 0.2.38 server ignores it.)
 - **Server tools:** `sixm-server --new-resource`, `--test-resource` and `--check-resources`, `resource watch on` (hot reload) and `resource info <id>`. Server modes (`mode = "roleplay"`) are described in the [developer guides](https://github.com/PlaySixM/docs/blob/main/developers/server-modes.md).
 
 ### New in 0.2.37

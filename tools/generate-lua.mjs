@@ -54,6 +54,20 @@ const CLASSES = `---@class SixMEventInfo
 ---@class SixMPlayerStatus
 ---@field ping_ms integer? The round trip the player's own client reports
 ---@field role ("owner"|"admin"|"developer"|"moderator"|"viewer")? The operator role; absent for players
+---@field voice ("on"|"off"|"talking")? Proximity voice as the server's relay sees it; absent without voice chat (0.2.40)
+
+---@class SixMHttpResponse
+---@field id integer The request id msix.http.request returned
+---@field ok boolean A 2xx status and no code
+---@field status integer The HTTP status; 0 when no response arrived
+---@field headers table<string, string> Lower-case names
+---@field body string
+---@field json any The parsed body of a JSON response (up to 256 KiB)
+---@field code ("blocked"|"dns"|"connect"|"tls"|"timeout"|"too_large"|"redirect_blocked"|"protocol"|"cancelled")? Set when no usable response came
+---@field error string?
+---@field url string
+---@field redirects integer
+---@field duration_ms integer
 
 ---@class SixMUiCall
 ---@field method string
@@ -149,6 +163,7 @@ const CLASSES = `---@class SixMEventInfo
 const RETURNS = {
   "msix.world.player_pose": "SixMPose?", "msix.world.visible_players": "SixMVisiblePlayer[]?",
   "msix.players.status": "SixMPlayerStatus?", "msix.players.allowed": "boolean",
+  "msix.http.result": "SixMHttpResponse?", "msix.http.poll": "SixMHttpResponse[]",
   "msix.ui.call": "SixMUiCall", "msix.ui.error": "table", "msix.ui.emit": "integer", "msix.ui.send": "boolean",
   "msix.store.get": "any", "msix.store.keys": "SixMStoreKeys",
   "msix.session.get": "SixMSession", "msix.session.list": "SixMSession[]", "msix.session.character": "string",
@@ -167,7 +182,8 @@ const RETURNS = {
 for (const n of ["transfer", "deposit", "withdraw", "grant", "take"]) RETURNS[`msix.economy.${n}`] = "SixMTransfer";
 for (const n of ["purchase", "sell", "rent"]) RETURNS[`msix.property.${n}`] = "SixMTransfer";
 // Argument types the catalogue describes in words.
-const ARGS = {"msix.ui.emit to": `string|string[]|"all"`, "msix.store.set_many entries": "table<string, any>",
+const ARGS = {"msix.ui.emit to": `string|string[]|"all"`, "msix.http.request headers": "table<string, string>",
+              "msix.looks.people models": "string[]", "msix.store.set_many entries": "table<string, any>",
               "msix.store.delete_many keys": "string[]", "msix.shops.define listings": "{def_id: string, price: integer, stock: integer?}[]"};
 
 const strip = d => d.replace(/\s*\([^()]*\)\s*$/, "").trim();

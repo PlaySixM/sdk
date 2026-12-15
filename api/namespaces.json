@@ -101,11 +101,25 @@
       "example": "-- A per-character counter and a one-a-day reward.\nlocal visits = msix.store.incr(\"visits:\" .. character_id)\nlocal today = os.date(\"!%Y-%m-%d\")\nif msix.store.set(\"daily:\" .. character_id .. \":\" .. today, true, {if_absent = true, ttl_s = 2 * 86400}) then\n  -- first claim today\nend\nlocal page = msix.store.keys({prefix = \"visits:\", limit = 100})\nfor _, key in ipairs(page.keys) do msix.log.info(key, msix.store.get(key)) end"
     },
     {
+      "name": "msix.http",
+      "title": "Outbound HTTP",
+      "summary": "Call your own backend (a website, a Node.js API, a Discord bridge) over HTTPS without blocking the server. Only the URLs the server owner allows are reachable; responses come back to the resource that asked. The SixM counterpart of PerformHttpRequest.",
+      "guide": "developers/http.md",
+      "example": "local pending = {}\nlocal function http(options, callback) pending[msix.http.request(options)] = callback end\nmsix.on(\"http.response\", function(e, info)\n  if info.source ~= \"host\" or e.resource ~= msix.resource.id or not pending[e.id] then return end\n  local r = msix.http.result(e.id)\n  if r then local cb = pending[e.id]; pending[e.id] = nil; cb(r) end\nend)\n\nhttp({url = \"https://api.example.com/v1/players/\" .. account_id}, function(r)\n  if r.ok then msix.log.info(\"rank\", r.json.rank) else msix.log.warn(r.error or r.status) end\nend)\nhttp({url = \"https://api.example.com/v1/events\", method = \"POST\", json = {kind = \"login\"}}, function() end)"
+    },
+    {
       "name": "msix.ui",
       "title": "UI pages",
       "summary": "Serve methods your pages call with msix.request, and send events to players' pages.",
       "guide": "developers/ui-pages.md",
       "example": "local function hello(call)\n  if type(call.params.name) ~= \"string\" then\n    return msix.ui.error(\"invalid_params\", \"name must be text\")\n  end\n  msix.ui.emit({to = call.session, name = \"acme.hello.greeted\", data = {by = call.name}})\n  return {text = \"Hello, \" .. call.params.name:sub(1, 32)}\nend\nmsix.commands.register(\"acme-hello-ui\", \"UI method acme.hello.say\", function() return hello(msix.ui.call()) end)\nmsix.ui.register_method({method = \"acme.hello.say\", command = \"acme-hello-ui\"})"
+    },
+    {
+      "name": "msix.looks",
+      "title": "Creator looks",
+      "summary": "The character creator's people and the look each session saved, so the server accepts a player's reported model only when it is that player's own saved look. Used by the SixM Online character creator (online.creator); most resources never need it.",
+      "guide": "developers/sixm-online.md",
+      "example": "-- online.creator tells the server which models are creator people, and what each player saved.\nmsix.looks.people({models = {\"person_01\", \"person_02\"}})\nmsix.looks.expect({session = session, model = saved_model or \"\"})"
     },
     {
       "name": "msix.online",

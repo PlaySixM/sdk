@@ -43,6 +43,20 @@
 ---@class SixMPlayerStatus
 ---@field ping_ms integer? The round trip the player's own client reports
 ---@field role ("owner"|"admin"|"developer"|"moderator"|"viewer")? The operator role; absent for players
+---@field voice ("on"|"off"|"talking")? Proximity voice as the server's relay sees it; absent without voice chat (0.2.40)
+
+---@class SixMHttpResponse
+---@field id integer The request id msix.http.request returned
+---@field ok boolean A 2xx status and no code
+---@field status integer The HTTP status; 0 when no response arrived
+---@field headers table<string, string> Lower-case names
+---@field body string
+---@field json any The parsed body of a JSON response (up to 256 KiB)
+---@field code ("blocked"|"dns"|"connect"|"tls"|"timeout"|"too_large"|"redirect_blocked"|"protocol"|"cancelled")? Set when no usable response came
+---@field error string?
+---@field url string
+---@field redirects integer
+---@field duration_ms integer
 
 ---@class SixMUiCall
 ---@field method string
@@ -165,6 +179,11 @@ msix.exports = {}
 ---@class msix.files
 msix.files = {}
 
+---Outbound HTTP: Call your own backend (a website, a Node.js API, a Discord bridge) over HTTPS without blocking the server. Only the URLs the server owner allows are reachable; responses come back to the resource that asked. The SixM counterpart of PerformHttpRequest.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/http.md)
+---@class msix.http
+msix.http = {}
+
 ---Instances: Separate copies of the world (the routing-bucket idea): apartments, solo sessions, an interview room. Players in different instances do not see each other.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/README.md)
 ---@class msix.instances
@@ -179,6 +198,11 @@ msix.inventory = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/resources.md)
 ---@class msix.log
 msix.log = {}
+
+---Creator looks: The character creator's people and the look each session saved, so the server accepts a player's reported model only when it is that player's own saved look. Used by the SixM Online character creator (online.creator); most resources never need it.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
+---@class msix.looks
+msix.looks = {}
 
 ---SixM Online: The realm a server declares (official or community), the installed resources and their permissions for a policy check, and where a character enters the world (a home).
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
@@ -951,7 +975,7 @@ function msix.world.player_pose(args) end
 ---@class SixMArgs.world.player_pose
 ---@field session string
 
----Returns: {ping_ms?, role?}: the round trip the player's own client reports (absent when unknown) and the operator role (owner, admin, developer, moderator or viewer; absent for players); nil for an unknown session
+---Returns: {ping_ms?, role?, voice?}: the round trip the player's own client reports (absent when unknown), the operator role (owner, admin, developer, moderator or viewer; absent for players) and, on a server with proximity voice, the voice state the server's voice relay sees (on, off for voice off, no microphone or muted by an operator, or talking; absent when the player's client has no voice chat; 0.2.40); nil for an unknown session
 ---
 ---Permission: `sixm.players.status` (request it in resource.toml; the owner grants it). Status: alpha server contract.
 ---@param args SixMArgs.players.status
@@ -1076,6 +1100,50 @@ function msix.store.keys(args) end
 ---@field cursor? string the previous next_cursor
 ---@field limit? integer 1-1000? (default 100)
 
+---Returns: integer: the request id. The response arrives later: the event http.response {id, resource}, then msix.http.result(id)
+---
+---Permission: `http.request` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---Raises: not_allowed: the URL is not in the owner's allow list for this resource; closed: an official realm without [http] allow_on_official_realm = true; busy: max_in_flight requests of this resource are running; rate_limited: over requests_per_second; too_large: the body is over max_request_bytes; msix.http.request: <what>: an invalid option, URL, method or header.
+---@param args SixMArgs.http.request
+---@return integer
+function msix.http.request(args) end
+
+---@class SixMArgs.http.request
+---@field url string https://host[:port]/path?query, at most 2048 bytes; plain http:// only for a private target the server owner names; gameplay.toml [http] allow must cover it
+---@field method? string GET by default; HEAD, POST, PUT, PATCH, DELETE or OPTIONS, any case
+---@field headers? table<string, string> name to value: at most 32, 16 KiB together, no line breaks; not Host, Content-Length, Transfer-Encoding, Connection, Keep-Alive, Upgrade, TE, Trailer, Expect or Proxy-*
+---@field body? string at most max_request_bytes, 256 KiB by default; not with GET or HEAD
+---@field json? table sent as JSON with Content-Type: application/json; not with body
+---@field timeout_ms? integer 100 to the owner's max_timeout_ms, 30000 by default; the whole request, redirects included
+---@field max_redirects? integer 0 to the owner's max_redirects, 3 by default
+
+---Returns: {id, ok, status, headers, body, json?, code?, error?, url, redirects, duration_ms} once the response has arrived; nil before, after it was collected, for another resource's id, or after 60 s
+---
+---Permission: `http.request` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---@param id integer a request id of this resource
+---@return SixMHttpResponse?
+function msix.http.result(id) end
+
+---Returns: array of this resource's responses that have arrived, oldest first (collected)
+---
+---Permission: `http.request` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---@return SixMHttpResponse[]
+function msix.http.poll() end
+
+---Returns: true when the request was pending (its response is never delivered)
+---
+---Permission: `http.request` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---@param id integer a request id of this resource
+---@return boolean
+function msix.http.cancel(id) end
+
+---Returns: true when the owner's allow list lets this resource reach the URL
+---
+---Permission: `http.request` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---@param url string
+---@return boolean
+function msix.http.allowed(url) end
+
 ---Returns: true; registering again from the same resource replaces the handler. The command route also needs commands.register
 ---
 ---Permission: `ui.methods` (request it in resource.toml; the owner grants it). Since SixM 0.2.38. Status: alpha server contract.
@@ -1124,6 +1192,29 @@ function msix.ui.emit(args) end
 ---@field character_id? string or to
 ---@field data? table (default {}), at most 4096 bytes of JSON
 ---@field ui? string page id? (own resource id or granted in [resource_api.ui])
+
+---Returns: integer: how many of them the server keeps. A player's game may then report one of these people as its model only when it is the look that player's session saved (msix.looks.expect)
+---
+---Permission: `sixm.looks` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---Raises: invalid_argument: looks.people({models = {...}}).
+---@param args SixMArgs.looks.people
+---@return integer
+function msix.looks.people(args) end
+
+---@class SixMArgs.looks.people
+---@field models string[] array of string (the creator's people, catalogue ids; at most 4096; ids the server does not list as reportable are left out)
+
+---Returns: true
+---
+---Permission: `sixm.looks` (request it in resource.toml; the owner grants it). Since SixM 0.2.40. Status: alpha server contract.
+---Raises: invalid_argument: looks.expect needs a session and a model ("": the story character).
+---@param args SixMArgs.looks.expect
+---@return boolean
+function msix.looks.expect(args) end
+
+---@class SixMArgs.looks.expect
+---@field session string
+---@field model string 0-64 (the creator person's id the session saved; "" is the story character, no look)
 
 ---Returns: array of {session, account_id, display_name, state, character_id, connected_at, activated_at}; state is authenticated, active or suspended
 ---

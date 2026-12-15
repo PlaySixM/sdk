@@ -556,7 +556,7 @@
       "input": {
         "session": "string"
       },
-      "returns": "{ping_ms?, role?}: the round trip the player's own client reports (absent when unknown) and the operator role (owner, admin, developer, moderator or viewer; absent for players); nil for an unknown session",
+      "returns": "{ping_ms?, role?, voice?}: the round trip the player's own client reports (absent when unknown), the operator role (owner, admin, developer, moderator or viewer; absent for players) and, on a server with proximity voice, the voice state the server's voice relay sees (on, off for voice off, no microphone or muted by an operator, or talking; absent when the player's client has no voice chat; 0.2.40); nil for an unknown session",
       "status": "alpha server contract"
     },
     {
@@ -720,6 +720,71 @@
       ]
     },
     {
+      "name": "msix.http.request",
+      "permission": "http.request",
+      "input": {
+        "url": "string (https://host[:port]/path?query, at most 2048 bytes; plain http:// only for a private target the server owner names; gameplay.toml [http] allow must cover it)",
+        "method": "string? (GET by default; HEAD, POST, PUT, PATCH, DELETE or OPTIONS, any case)",
+        "headers": "table? (name to value: at most 32, 16 KiB together, no line breaks; not Host, Content-Length, Transfer-Encoding, Connection, Keep-Alive, Upgrade, TE, Trailer, Expect or Proxy-*)",
+        "body": "string? (at most max_request_bytes, 256 KiB by default; not with GET or HEAD)",
+        "json": "table? (sent as JSON with Content-Type: application/json; not with body)",
+        "timeout_ms": "integer? (100 to the owner's max_timeout_ms, 30000 by default; the whole request, redirects included)",
+        "max_redirects": "integer? (0 to the owner's max_redirects, 3 by default)"
+      },
+      "returns": "integer: the request id. The response arrives later: the event http.response {id, resource}, then msix.http.result(id)",
+      "status": "alpha server contract",
+      "since": "0.2.40",
+      "errors": [
+        "not_allowed: the URL is not in the owner's allow list for this resource",
+        "closed: an official realm without [http] allow_on_official_realm = true",
+        "busy: max_in_flight requests of this resource are running",
+        "rate_limited: over requests_per_second",
+        "too_large: the body is over max_request_bytes",
+        "msix.http.request: <what>: an invalid option, URL, method or header"
+      ]
+    },
+    {
+      "name": "msix.http.result",
+      "permission": "http.request",
+      "input": {
+        "id": "integer (a request id of this resource)"
+      },
+      "returns": "{id, ok, status, headers, body, json?, code?, error?, url, redirects, duration_ms} once the response has arrived; nil before, after it was collected, for another resource's id, or after 60 s",
+      "status": "alpha server contract",
+      "since": "0.2.40",
+      "args": "positional"
+    },
+    {
+      "name": "msix.http.poll",
+      "permission": "http.request",
+      "input": {},
+      "returns": "array of this resource's responses that have arrived, oldest first (collected)",
+      "status": "alpha server contract",
+      "since": "0.2.40"
+    },
+    {
+      "name": "msix.http.cancel",
+      "permission": "http.request",
+      "input": {
+        "id": "integer (a request id of this resource)"
+      },
+      "returns": "true when the request was pending (its response is never delivered)",
+      "status": "alpha server contract",
+      "since": "0.2.40",
+      "args": "positional"
+    },
+    {
+      "name": "msix.http.allowed",
+      "permission": "http.request",
+      "input": {
+        "url": "string"
+      },
+      "returns": "true when the owner's allow list lets this resource reach the URL",
+      "status": "alpha server contract",
+      "since": "0.2.40",
+      "args": "positional"
+    },
+    {
       "name": "msix.ui.register_method",
       "permission": "ui.methods",
       "input": {
@@ -788,6 +853,33 @@
         "too_large: data over 4096 bytes",
         "rate_limited: over 20 events a second for that player (bursts of 40)",
         "invalid or reserved event name"
+      ]
+    },
+    {
+      "name": "msix.looks.people",
+      "permission": "sixm.looks",
+      "input": {
+        "models": "array of string (the creator's people, catalogue ids; at most 4096; ids the server does not list as reportable are left out)"
+      },
+      "returns": "integer: how many of them the server keeps. A player's game may then report one of these people as its model only when it is the look that player's session saved (msix.looks.expect)",
+      "status": "alpha server contract",
+      "since": "0.2.40",
+      "errors": [
+        "invalid_argument: looks.people({models = {...}})"
+      ]
+    },
+    {
+      "name": "msix.looks.expect",
+      "permission": "sixm.looks",
+      "input": {
+        "session": "string",
+        "model": "string 0-64 (the creator person's id the session saved; \"\" is the story character, no look)"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "since": "0.2.40",
+      "errors": [
+        "invalid_argument: looks.expect needs a session and a model (\"\": the story character)"
       ]
     },
     {
