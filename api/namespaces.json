@@ -108,6 +108,13 @@
       "example": "local function hello(call)\n  if type(call.params.name) ~= \"string\" then\n    return msix.ui.error(\"invalid_params\", \"name must be text\")\n  end\n  msix.ui.emit({to = call.session, name = \"acme.hello.greeted\", data = {by = call.name}})\n  return {text = \"Hello, \" .. call.params.name:sub(1, 32)}\nend\nmsix.commands.register(\"acme-hello-ui\", \"UI method acme.hello.say\", function() return hello(msix.ui.call()) end)\nmsix.ui.register_method({method = \"acme.hello.say\", command = \"acme-hello-ui\"})"
     },
     {
+      "name": "msix.online",
+      "title": "SixM Online",
+      "summary": "The realm a server declares (official or community), the installed resources and their permissions for a policy check, and where a character enters the world (a home).",
+      "guide": "developers/sixm-online.md",
+      "example": "-- Spawn each character at its chosen home (permission sixm.online.spawn).\nmsix.on(\"session.character_activated\", function(e)\n  local home = msix.characters.data.get({character_id = e.character_id, key = \"home\"})\n  if home then\n    msix.online.set_spawn({character_id = e.character_id, x = home.x, y = home.y, z = home.z, heading = home.heading})\n  end\nend)\n\nif msix.online.realm() == \"official\" then\n  msix.log.info(\"official realm: progression is on\")\nend"
+    },
+    {
       "name": "msix.characters",
       "title": "Characters",
       "summary": "Characters of this server: attributes, outfits and data each resource keeps per character.",

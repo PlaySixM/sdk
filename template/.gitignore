@@ -1,0 +1,7 @@
+# Local server data and logs never belong in a resource repository.
+sixm-data/
+server-data/
+state/
+*.log
+.DS_Store
+.sixm-sdk/

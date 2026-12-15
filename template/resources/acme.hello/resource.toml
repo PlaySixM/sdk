@@ -1,0 +1,19 @@
+[resource]
+id = "acme.hello"                 # the folder name; start it with your own name so it never clashes
+name = "Hello"
+version = "0.1.0"                 # MAJOR.MINOR.PATCH
+description = "Greets a player by character name and counts their visits."
+authors = ["Your name"]
+scripts = ["main.lua"]            # test.lua stays out of this list
+config = "config.toml"            # read as msix.config
+# Requesting a permission grants nothing: the server owner grants it in gameplay.toml.
+permissions = ["commands.register", "sessions.read", "store"]
+
+# gameplay.toml on your server:
+#   [grants]
+#   "acme.hello" = ["commands.register", "sessions.read", "store"]
+#   [player_commands]
+#   allowed = [..., "acme-hello"]
+
+# [dependencies]
+# "gameplay.characters" = "^2.0"

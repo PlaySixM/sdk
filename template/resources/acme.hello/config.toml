@@ -1,0 +1,5 @@
+# Settings of acme.hello, read as msix.config. A server owner overrides any key in gameplay.toml:
+#   [resource_config."acme.hello"]
+#   greeting = "Welcome"
+greeting = "Hello"
+cooldown_s = 2

@@ -1,0 +1,27 @@
+# Runs every resource's test.lua with the SDK's offline test kit on each push and pull request.
+name: Test resources
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          repository: PlaySixM/sdk
+          path: .sixm-sdk
+          persist-credentials: false
+      - name: Lua 5.4
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Test
+        run: |
+          status=0
+          for r in resources/*/; do
+            [ -f "$r/test.lua" ] || continue
+            lua5.4 .sixm-sdk/lua/sixm_test.lua "${r%/}" || status=1
+          done
+          exit $status

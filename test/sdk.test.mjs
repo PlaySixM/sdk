@@ -118,3 +118,26 @@ test("the test kit annotations cover every public method of the fake server", as
   assert.equal(luarc["runtime.version"], "Lua 5.4");
   assert.ok(luarc["workspace.library"].some(p=>p.endsWith("sdk/lua")));
 });
+test("SixM Online functions are catalogued with their permissions and annotated", async () => {
+  const api = await load("gameplay.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const expected = {"msix.online.realm": "none", "msix.online.resources": "sixm.online.policy",
+                    "msix.online.set_spawn": "sixm.online.spawn", "msix.online.clear_spawn": "sixm.online.spawn"};
+  for (const [name, permission] of Object.entries(expected)) {
+    assert.equal(api.methods.find(m=>m.name===name)?.permission, permission, name);
+    assert.ok(lua.includes(`\nfunction ${name}(`), name);
+  }
+  assert.ok(lua.includes("\nfunction msix.online.realm() end"), "a function without fields takes no argument");
+});
+test("the project template has its resource, agent rules and editor settings", async () => {
+  const read = p => readFile(new URL(`../template/${p}`, import.meta.url), "utf8");
+  for (const f of ["resource.toml", "config.toml", "main.lua", "test.lua"]) assert.ok((await read(`resources/acme.hello/${f}`)).length > 0, f);
+  const rules = text => text.slice(text.indexOf("## Rules"));
+  const sdkRules = rules(await readFile(new URL("../AGENTS.md", import.meta.url), "utf8"));
+  assert.equal(rules(await read("AGENTS.md")).replace(/\r\n/g, "\n"), sdkRules.replace(/\r\n/g, "\n"), "AGENTS.md rules match template/AGENTS.md");
+  for (const f of ["CLAUDE.md", ".github/copilot-instructions.md", ".cursor/rules/sixm.mdc"]) assert.match(await read(f), /AGENTS\.md/, f);
+  assert.deepEqual(JSON.parse(await read(".luarc.json"))["workspace.library"], ["../sdk/lua"]);
+  const manifest = await read("resources/acme.hello/resource.toml");
+  assert.match(manifest, /^id = "acme\.hello"/m);
+  assert.ok(!/^scripts = \[[^\]]*test\.lua/m.test(manifest), "test.lua is never a script");
+});

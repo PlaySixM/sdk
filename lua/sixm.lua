@@ -180,6 +180,11 @@ msix.inventory = {}
 ---@class msix.log
 msix.log = {}
 
+---SixM Online: The realm a server declares (official or community), the installed resources and their permissions for a policy check, and where a character enters the world (a home).
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
+---@class msix.online
+msix.online = {}
+
 ---Players: Check a player's permissions, read their reported ping and operator role, send them a line of text, and read or change their health.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/commands-and-permissions.md)
 ---@class msix.players
@@ -368,11 +373,8 @@ function msix.players.vitals(args) end
 ---Returns: array of {name, location}
 ---
 ---Permission: `vitals.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.players.spawn_points
 ---@return table[]
-function msix.players.spawn_points(args) end
-
----@class SixMArgs.players.spawn_points
+function msix.players.spawn_points() end
 
 ---Returns: vitals + health_lost, armor_lost, killed, replayed
 ---
@@ -438,20 +440,14 @@ function msix.players.respawn(args) end
 ---Returns: world snapshot
 ---
 ---Permission: `world.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.world.state
 ---@return table
-function msix.world.state(args) end
-
----@class SixMArgs.world.state
+function msix.world.state() end
 
 ---Returns: {weathers, density_channels, clock}
 ---
 ---Permission: `world.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.world.capabilities
 ---@return table
-function msix.world.capabilities(args) end
-
----@class SixMArgs.world.capabilities
+function msix.world.capabilities() end
 
 ---Returns: true
 ---
@@ -520,11 +516,8 @@ function msix.world.set_density(args) end
 ---Returns: model id -> {label, category, seats, metadata, support, restricted, tags, asset?, key?, max_speed_mps?}
 ---
 ---Permission: `vehicles.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.vehicles.models
 ---@return table
-function msix.vehicles.models(args) end
-
----@class SixMArgs.vehicles.models
+function msix.vehicles.models() end
 
 ---Returns: "0x" + 16 hex digits
 ---
@@ -840,11 +833,8 @@ function msix.vehicles.may_drive(args) end
 ---Returns: array of vehicle
 ---
 ---Permission: `vehicles.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.vehicles.spawned
 ---@return table[]
-function msix.vehicles.spawned(args) end
-
----@class SixMArgs.vehicles.spawned
+function msix.vehicles.spawned() end
 
 ---Returns: seat
 ---
@@ -903,11 +893,8 @@ function msix.instances.members(args) end
 ---Returns: array of {instance, interior_id, members}
 ---
 ---Permission: `instances.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.instances.list
 ---@return table[]
-function msix.instances.list(args) end
-
----@class SixMArgs.instances.list
+function msix.instances.list() end
 
 ---Returns: placement
 ---
@@ -1141,11 +1128,8 @@ function msix.ui.emit(args) end
 ---Returns: array of {session, account_id, display_name, state, character_id, connected_at, activated_at}; state is authenticated, active or suspended
 ---
 ---Permission: `sessions.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.session.list
 ---@return SixMSession[]
-function msix.session.list(args) end
-
----@class SixMArgs.session.list
+function msix.session.list() end
 
 ---Returns: {session, account_id, display_name, state, character_id, connected_at, activated_at}; character_id is nil before a character is chosen
 ---
@@ -1528,20 +1512,14 @@ function msix.economy.take(args) end
 ---Returns: array of {code, name, max_balance, max_transaction}
 ---
 ---Permission: `economy.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.economy.currencies
 ---@return table[]
-function msix.economy.currencies(args) end
-
----@class SixMArgs.economy.currencies
+function msix.economy.currencies() end
 
 ---Returns: array of item definitions
 ---
 ---Permission: `inventory.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
----@param args SixMArgs.inventory.definitions
 ---@return table[]
-function msix.inventory.definitions(args) end
-
----@class SixMArgs.inventory.definitions
+function msix.inventory.definitions() end
 
 ---Returns: container: {container_id, owner, kind, slots, max_weight}; a character's main container is created on first use
 ---
@@ -1866,3 +1844,40 @@ function msix.property.define(args) end
 ---@field exit table {x, y, z, heading, world}
 ---@field storage_slots? integer
 ---@field metadata? table
+
+---Returns: string: the realm in gameplay.toml [online] realm: "official", "community" or "" when the section is absent. Progression (rank and RP) runs only on "official"
+---
+---Permission: none. Status: alpha server contract.
+---@return string
+function msix.online.realm() end
+
+---Returns: array of {id, permissions}: every installed resource and the permissions it holds (requested and granted). For a resource that checks a server-wide policy, like the official realm check
+---
+---Permission: `sixm.online.policy` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---@return table[]
+function msix.online.resources() end
+
+---Returns: true. The character enters the world there (a SixM Online home): the server offers the point with far placement, so the game loads the area first. Kept in memory until the server stops: set it again on session.character_activated
+---
+---Permission: `sixm.online.spawn` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid: character_id and finite x, y, z, heading in range; invalid: too many spawns (100000).
+---@param args SixMArgs.online.set_spawn
+---@return boolean
+function msix.online.set_spawn(args) end
+
+---@class SixMArgs.online.set_spawn
+---@field character_id string 1-64
+---@field x number metres, -100000 to 100000
+---@field y number metres, -100000 to 100000
+---@field z number metres, -10000 to 10000
+---@field heading number degrees clockwise from +Y, -360 to 360
+
+---Returns: true when a spawn was set and is now cleared (the character enters at the server spawn again), false when there was none
+---
+---Permission: `sixm.online.spawn` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---@param args SixMArgs.online.clear_spawn
+---@return boolean
+function msix.online.clear_spawn(args) end
+
+---@class SixMArgs.online.clear_spawn
+---@field character_id string

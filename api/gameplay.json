@@ -1635,6 +1635,49 @@
       "errors": [
         "invalid:"
       ]
+    },
+    {
+      "name": "msix.online.realm",
+      "permission": "none",
+      "input": {},
+      "returns": "string: the realm in gameplay.toml [online] realm: \"official\", \"community\" or \"\" when the section is absent. Progression (rank and RP) runs only on \"official\"",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.online.resources",
+      "permission": "sixm.online.policy",
+      "input": {},
+      "returns": "array of {id, permissions}: every installed resource and the permissions it holds (requested and granted). For a resource that checks a server-wide policy, like the official realm check",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.online.set_spawn",
+      "permission": "sixm.online.spawn",
+      "input": {
+        "character_id": "string 1-64",
+        "x": "number (metres, -100000 to 100000)",
+        "y": "number (metres, -100000 to 100000)",
+        "z": "number (metres, -10000 to 10000)",
+        "heading": "number (degrees clockwise from +Y, -360 to 360)"
+      },
+      "returns": "true. The character enters the world there (a SixM Online home): the server offers the point with far placement, so the game loads the area first. Kept in memory until the server stops: set it again on session.character_activated",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid: character_id and finite x, y, z, heading in range",
+        "invalid: too many spawns (100000)"
+      ]
+    },
+    {
+      "name": "msix.online.clear_spawn",
+      "permission": "sixm.online.spawn",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "true when a spawn was set and is now cleared (the character enters at the server spawn again), false when there was none",
+      "status": "alpha server contract",
+      "errors": []
     }
   ]
 }

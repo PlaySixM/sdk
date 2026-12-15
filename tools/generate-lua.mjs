@@ -237,7 +237,7 @@ export async function generate() {
     const fields = Object.entries(m.input);
     out.push(`---Returns: ${line(m.returns)}`, `---`, `---${permissionNote(m.permission, core.baseline)}${m.since ? ` Since SixM ${m.since}.` : ""} Status: ${m.status}.`);
     if (m.errors?.length) out.push(`---Raises: ${m.errors.map(line).join("; ")}.`);
-    if (m.args === "positional") {
+    if (m.args === "positional" || fields.length === 0) {  // no fields: called with no argument, msix.world.state()
       for (const [k, d] of fields) out.push(`---@param ${k}${optional(d) ? "?" : ""} ${luaType(d, `${m.name} ${k}`)}${fieldDoc(d) ? " " + fieldDoc(d) : ""}`);
       out.push(`---@return ${returnType(m)}`, `function ${m.name}(${fields.map(([k]) => k).join(", ")}) end`, "");
     } else {
