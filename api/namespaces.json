@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "notes": "One entry per msix.* namespace: a summary, the guide that explains it (a path in the PlaySixM/docs repository) and an example. The Lua annotations (lua/sixm.lua) and the scripting reference pages are generated from this file, core.json and gameplay.json.",
+  "namespaces": [
+    {
+      "name": "msix",
+      "title": "Events, permissions and the resource",
+      "summary": "Listen to and send events between resources, check a permission, and read this resource's manifest and configuration.",
+      "guide": "developers/events.md",
+      "example": "-- Count characters that start playing, and tell other resources.\nlocal playing = 0\nmsix.on(\"session.character_activated\", function(e, info)\n  playing = playing + 1\n  msix.emit(\"acme.stats.playing\", {count = playing, last = e.name})\nend)\nmsix.on(\"session.character_deactivated\", function()\n  playing = math.max(0, playing - 1)\nend)\n\nif not msix.has_permission(\"store\") then\n  msix.log.warn(msix.resource.id .. \" runs without the store: add it to [grants]\")\nend\nlocal greeting = msix.config.greeting or \"Hello\"   -- config.toml, with the owner's overrides"
+    },
+    {
+      "name": "msix.timer",
+      "title": "Timers",
+      "summary": "Run a function once after a delay or repeatedly. The server's replacement for Wait() loops: timers cost nothing while they wait.",
+      "guide": "developers/timers.md",
+      "example": "-- Every 10 seconds, pay players who stand in a zone; stop after 5 minutes.\nlocal tick = msix.timer.every(10000, function()\n  -- ... one short pass over the players ...\nend)\nmsix.timer.after(5 * 60 * 1000, function()\n  msix.timer.cancel(tick)\nend)"
+    },
+    {
+      "name": "msix.commands",
+      "title": "Commands",
+      "summary": "Register a command the console runs with script <name>, and players run as /<name> once the owner allows it in gameplay.toml [player_commands].",
+      "guide": "developers/commands-and-permissions.md",
+      "example": "-- gameplay.toml: [player_commands] allowed = [..., \"acme-dice\"]\nmsix.commands.register(\"acme-dice\", \"acme-dice [sides]: roll a die\", function(args, invoker)\n  -- A player command gets the player's own session first; the console does not.\n  local first = invoker.console and 1 or 2\n  local sides = math.tointeger(tonumber(args[first] or \"6\")) or 6\n  if sides < 2 or sides > 100 then return \"Usage: /acme-dice [2-100]\" end\n  return string.format(\"%s rolls %d (d%d)\", invoker.name, math.random(1, sides), sides)\nend)"
+    },
+    {
+      "name": "msix.exports",
+      "title": "Exports",
+      "summary": "Define functions that resources depending on this one can call synchronously.",
+      "guide": "developers/exports.md",
+      "example": "-- In acme.core. Only acme.admin may call reset.\nmsix.exports.define(\"format_money\", function(cents)\n  return string.format(\"$%d.%02d\", cents // 100, cents % 100)\nend)\nmsix.exports.define(\"reset\", function() --[[ ... ]] end, {allow = {\"acme.admin\"}})"
+    },
+    {
+      "name": "msix.resources",
+      "title": "Calling other resources",
+      "summary": "Call an export of a resource this one declares in [dependencies].",
+      "guide": "developers/exports.md",
+      "example": "-- resource.toml: [dependencies] \"acme.core\" = \"^1.0\"\nlocal ok, text = pcall(msix.resources.call, \"acme.core\", \"format_money\", 123450)\nif ok then msix.log.info(\"balance \" .. text) else msix.log.warn(text) end"
+    },
+    {
+      "name": "msix.files",
+      "title": "Files",
+      "summary": "Read a file inside this resource's folder. require(\"lib.util\") loads lib/util.lua the same way.",
+      "guide": "developers/resources.md",
+      "example": "local names = {}\nfor line in msix.files.read(\"data/names.txt\"):gmatch(\"[^\\n]+\") do\n  names[#names + 1] = line\nend\nlocal util = require(\"lib.util\")   -- lib/util.lua of this resource, loaded once"
+    },
+    {
+      "name": "msix.log",
+      "title": "Logging",
+      "summary": "Write to the server log, tagged with the resource id. print() is msix.log.info.",
+      "guide": "developers/resources.md",
+      "example": "msix.log.info(\"started with\", #(msix.config.stops or {}), \"stops\")\nmsix.log.warn(\"no currency configured, using USD\")\nmsix.log.error(\"could not pay\", \"c-123\")"
+    },
+    {
+      "name": "msix.time",
+      "title": "Time",
+      "summary": "A monotonic millisecond clock for durations. os.time() and os.date() give the wall clock.",
+      "guide": "developers/timers.md",
+      "example": "local started = msix.time.now_ms()\n-- ... later, in a timer or a command ...\nlocal seconds = (msix.time.now_ms() - started) / 1000\nmsix.log.info(string.format(\"lap in %.2f s\", seconds))"
+    },
+    {
+      "name": "msix.session",
+      "title": "Sessions",
+      "summary": "A session is a player's connection. It has at most one active character. Map a session to its character before you act for the player.",
+      "guide": "developers/commands-and-permissions.md",
+      "example": "-- The character of the player who ran a command (a player command gets its session first).\nlocal function character_of(session)\n  local ok, id = pcall(msix.session.character, {session = session})\n  if ok then return id end\n  return nil, tostring(id)    -- \"no-character: ...\" while the player is choosing\nend\n\nfor _, s in ipairs(msix.session.list()) do\n  if s.state == \"active\" then msix.log.info(s.display_name, s.character_id) end\nend"
+    },
+    {
+      "name": "msix.players",
+      "title": "Players",
+      "summary": "Check a player's permissions, read their reported ping and operator role, send them a line of text, and read or change their health.",
+      "guide": "developers/commands-and-permissions.md",
+      "example": "-- Only staff with the moderate permission (moderator, admin, owner) may use this.\nlocal function is_moderator(session)\n  return msix.players.allowed({session = session, permission = \"sixm.moderate\"})\nend\nif is_moderator(session) then\n  msix.players.notify({session = session, text = \"Staff tools unlocked\"})\nend"
+    },
+    {
+      "name": "msix.world",
+      "title": "World",
+      "summary": "Read players' authoritative positions and who can see whom, and read or set the time, weather and density every player receives.",
+      "guide": "cookbook/race.md",
+      "example": "local function distance(session, x, y, z)\n  local p = msix.world.player_pose({session = session})\n  if not p then return math.huge end            -- not spawned yet\n  local dx, dy, dz = p.x - x, p.y - y, p.z - z\n  return math.sqrt(dx * dx + dy * dy + dz * dz)\nend\n\nmsix.world.set_time({hour = 21, minute = 30})     -- needs world.manage"
+    },
+    {
+      "name": "msix.vehicles",
+      "title": "Vehicles",
+      "summary": "Server records of vehicles: owners, plates, keys and locks, condition, spawning and seats. What the game shows depends on the client runtime.",
+      "guide": "developers/README.md",
+      "example": "-- A temporary car for a character, replacing the last one this resource gave them.\nlocal last = {}   -- character id -> {vehicle_id, generation}\nlocal function give_car(character_id, model, at)   -- at = {x, y, z, heading, world}\n  local old = last[character_id]\n  local car = msix.vehicles.spawn_driven({character_id = character_id, model = model, location = at,\n    replace = old and old.vehicle_id, generation = old and old.generation})\n  last[character_id] = car\n  return car\nend"
+    },
+    {
+      "name": "msix.instances",
+      "title": "Instances",
+      "summary": "Separate copies of the world (the routing-bucket idea): apartments, solo sessions, an interview room. Players in different instances do not see each other.",
+      "guide": "developers/README.md",
+      "example": "-- Who is in the same instance as this character?\nlocal here = msix.instances.of({character_id = character_id})\nlocal people = msix.instances.members({instance = here.instance})"
+    },
+    {
+      "name": "msix.store",
+      "title": "Store",
+      "summary": "A key-value store per resource in the server database: kept across restarts, private to the resource. The SixM counterpart of KVP.",
+      "guide": "developers/store.md",
+      "example": "-- A per-character counter and a one-a-day reward.\nlocal visits = msix.store.incr(\"visits:\" .. character_id)\nlocal today = os.date(\"!%Y-%m-%d\")\nif msix.store.set(\"daily:\" .. character_id .. \":\" .. today, true, {if_absent = true, ttl_s = 2 * 86400}) then\n  -- first claim today\nend\nlocal page = msix.store.keys({prefix = \"visits:\", limit = 100})\nfor _, key in ipairs(page.keys) do msix.log.info(key, msix.store.get(key)) end"
+    },
+    {
+      "name": "msix.ui",
+      "title": "UI pages",
+      "summary": "Serve methods your pages call with msix.request, and send events to players' pages.",
+      "guide": "developers/ui-pages.md",
+      "example": "local function hello(call)\n  if type(call.params.name) ~= \"string\" then\n    return msix.ui.error(\"invalid_params\", \"name must be text\")\n  end\n  msix.ui.emit({to = call.session, name = \"acme.hello.greeted\", data = {by = call.name}})\n  return {text = \"Hello, \" .. call.params.name:sub(1, 32)}\nend\nmsix.commands.register(\"acme-hello-ui\", \"UI method acme.hello.say\", function() return hello(msix.ui.call()) end)\nmsix.ui.register_method({method = \"acme.hello.say\", command = \"acme-hello-ui\"})"
+    },
+    {
+      "name": "msix.characters",
+      "title": "Characters",
+      "summary": "Characters of this server: attributes, outfits and data each resource keeps per character.",
+      "guide": "developers/roleplay.md",
+      "example": "local c = msix.characters.get({character_id = character_id})\nlocal xp = msix.characters.add_attribute({character_id = character_id, name = \"xp\", delta = 50})\nmsix.characters.data.set({character_id = character_id, key = \"fishing.best\", value = {kind = \"tuna\", kg = 41}})\nmsix.log.info(c.name, xp)"
+    },
+    {
+      "name": "msix.economy",
+      "title": "Economy",
+      "summary": "Cash and bank accounts, transfers and a ledger. Amounts are whole numbers of cents. Every value-moving call takes a request_key so a retry never pays twice.",
+      "guide": "cookbook/job-with-pay.md",
+      "example": "local ok, r = pcall(msix.economy.transfer, {\n  from_character = payer, from_kind = \"bank\", to_character = payee, currency = \"USD\",\n  amount = 2500, reason = \"rent share\", request_key = \"rent:\" .. payer .. \":\" .. order_id})\nif not ok then\n  if tostring(r):find(\"insufficient-funds\", 1, true) then return \"Not enough money\" end\n  error(r)\nend\nreturn string.format(\"Paid. Your bank: %d\", r.from_balance)"
+    },
+    {
+      "name": "msix.inventory",
+      "title": "Inventory",
+      "summary": "Containers (a character's pockets, a property's storage) with slots, weights and item metadata.",
+      "guide": "developers/roleplay.md",
+      "example": "local main = msix.inventory.container({character_id = character_id})\nfor _, item in ipairs(msix.inventory.items({container_id = main.container_id})) do\n  if item.def_id == \"water\" then\n    msix.inventory.remove({item_id = item.item_id, quantity = 1})\n    break\n  end\nend"
+    },
+    {
+      "name": "msix.shops",
+      "title": "Shops",
+      "summary": "Shops with listings and stock. A purchase is one transaction: payment, stock and items together, or nothing.",
+      "guide": "cookbook/shop-page.md",
+      "example": "msix.shops.define({id = \"acme.corner\", currency = \"USD\",\n  listings = {{def_id = \"water\", price = 120}, {def_id = \"sandwich\", price = 450, stock = 20}}})\nlocal ok, r = pcall(msix.shops.purchase, {character_id = character_id, shop_id = \"acme.corner\",\n  def_id = \"water\", quantity = 2, request_key = \"buy:\" .. character_id .. \":\" .. order_id})"
+    },
+    {
+      "name": "msix.property",
+      "title": "Property",
+      "summary": "Buy, sell and rent properties, and decide who may enter them.",
+      "guide": "developers/roleplay.md",
+      "example": "local p = msix.property.get({property_id = \"apt.harbor.1\"})\nif p.state == \"available\" then\n  msix.property.purchase({character_id = character_id, property_id = p.property_id,\n    request_key = \"buy:\" .. character_id .. \":\" .. p.property_id})\nend\nmsix.property.grant_access({character_id = character_id, property_id = p.property_id, target_id = friend_id, level = \"guest\"})"
+    }
+  ]
+}

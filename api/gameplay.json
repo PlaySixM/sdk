@@ -547,7 +547,8 @@
         "session": "string"
       },
       "returns": "pose or nil",
-      "status": "server tested"
+      "status": "server tested",
+      "errors": []
     },
     {
       "name": "msix.players.status",
@@ -591,7 +592,12 @@
         "nulls": "array of top-level keys sent as JSON null?"
       },
       "returns": "true",
-      "status": "alpha server contract"
+      "status": "alpha server contract",
+      "errors": [
+        "not_online:",
+        "too_large:",
+        "the name is not online.*"
+      ]
     },
     {
       "name": "msix.players.allowed",
@@ -602,7 +608,8 @@
       },
       "returns": "true when the player's server roles hold the permission (operator roles and custom roles from server.toml [[roles]]); false for an unknown session",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "errors": []
     },
     {
       "name": "msix.store.get",
@@ -612,7 +619,11 @@
       },
       "returns": "the stored value, or nil if absent or expired",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional",
+      "errors": [
+        "invalid key (1-128 bytes, no control characters)"
+      ]
     },
     {
       "name": "msix.store.set",
@@ -624,7 +635,13 @@
       },
       "returns": "true, or false when if_absent and a live key exists; errors too_large: and store_full:",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional",
+      "errors": [
+        "too_large: the value is over 64 KiB as JSON",
+        "store_full: the resource holds store_max_keys live keys",
+        "nil cannot be stored: use delete"
+      ]
     },
     {
       "name": "msix.store.delete",
@@ -634,7 +651,8 @@
       },
       "returns": "true if a live key was deleted",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional"
     },
     {
       "name": "msix.store.incr",
@@ -646,7 +664,13 @@
       },
       "returns": "integer: the new value; an absent or expired key counts as 0",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional",
+      "errors": [
+        "the key holds something other than a whole number",
+        "overflow",
+        "store_full:"
+      ]
     },
     {
       "name": "msix.store.set_many",
@@ -657,7 +681,13 @@
       },
       "returns": "integer: keys written, in one transaction (all or none)",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional",
+      "errors": [
+        "more than 100 keys",
+        "too_large:",
+        "store_full: (nothing is written)"
+      ]
     },
     {
       "name": "msix.store.delete_many",
@@ -667,7 +697,11 @@
       },
       "returns": "integer: live keys deleted, in one transaction",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional",
+      "errors": [
+        "more than 100 keys"
+      ]
     },
     {
       "name": "msix.store.keys",
@@ -679,7 +713,11 @@
       },
       "returns": "{keys, next_cursor}: live keys in byte order; next_cursor is nil on the last page",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "optional table",
+      "errors": [
+        "limit outside 1-1000"
+      ]
     },
     {
       "name": "msix.ui.register_method",
@@ -690,7 +728,12 @@
       },
       "returns": "true; registering again from the same resource replaces the handler. The command route also needs commands.register",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "errors": [
+        "invalid or reserved method name",
+        "the name is not under the resource id or a granted namespace",
+        "the command is not registered by this resource"
+      ]
     },
     {
       "name": "msix.ui.call",
@@ -698,7 +741,11 @@
       "input": {},
       "returns": "{method, params, session, account_id, character_id?, name, display_name, ui?}: the page call the running command serves; raises outside a page call",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional",
+      "errors": [
+        "called outside a page call"
+      ]
     },
     {
       "name": "msix.ui.unregister_method",
@@ -708,7 +755,8 @@
       },
       "returns": "true if this resource had registered it, else false",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional"
     },
     {
       "name": "msix.ui.error",
@@ -719,7 +767,8 @@
       },
       "returns": "a value for a method handler to return: the page's call fails with {code, message}",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "args": "positional"
     },
     {
       "name": "msix.ui.emit",
@@ -733,7 +782,859 @@
       },
       "returns": "integer: players the event was delivered to; errors not_online:, too_large:, rate_limited: for a single target",
       "status": "alpha server contract",
-      "since": "0.2.38"
+      "since": "0.2.38",
+      "errors": [
+        "not_online: the single target is not playing",
+        "too_large: data over 4096 bytes",
+        "rate_limited: over 20 events a second for that player (bursts of 40)",
+        "invalid or reserved event name"
+      ]
+    },
+    {
+      "name": "msix.session.list",
+      "permission": "sessions.read",
+      "input": {},
+      "returns": "array of {session, account_id, display_name, state, character_id, connected_at, activated_at}; state is authenticated, active or suspended",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.session.get",
+      "permission": "sessions.read",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{session, account_id, display_name, state, character_id, connected_at, activated_at}; character_id is nil before a character is chosen",
+      "status": "alpha server contract",
+      "errors": [
+        "no-session: unknown session"
+      ]
+    },
+    {
+      "name": "msix.session.character",
+      "permission": "sessions.read",
+      "input": {
+        "session": "string"
+      },
+      "returns": "the active character id",
+      "status": "alpha server contract",
+      "errors": [
+        "no-session: unknown or suspended session",
+        "no-character: the player is still choosing a character"
+      ]
+    },
+    {
+      "name": "msix.session.characters",
+      "permission": "sessions.read",
+      "input": {
+        "session": "string"
+      },
+      "returns": "array of character: the account's active characters",
+      "status": "alpha server contract",
+      "errors": [
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.session.select_character",
+      "permission": "sessions.manage",
+      "input": {
+        "session": "string",
+        "character_id": "string"
+      },
+      "returns": "{character, accounts, inventory, properties}: activates the character, or switches to it",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "retired:",
+        "not-found:",
+        "in-use:"
+      ]
+    },
+    {
+      "name": "msix.session.create_character",
+      "permission": "sessions.manage",
+      "input": {
+        "session": "string",
+        "name": "string 3-24",
+        "appearance": "table",
+        "metadata": "table?"
+      },
+      "returns": "{character, accounts, inventory, properties} of the new, active character",
+      "status": "alpha server contract",
+      "errors": [
+        "slot-limit:",
+        "name-taken:",
+        "invalid:",
+        "unsupported:"
+      ]
+    },
+    {
+      "name": "msix.session.deactivate",
+      "permission": "sessions.manage",
+      "input": {
+        "session": "string"
+      },
+      "returns": "true: saves the character and returns the player to character selection",
+      "status": "alpha server contract",
+      "errors": [
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.session.kick",
+      "permission": "sessions.manage",
+      "input": {
+        "session": "string",
+        "reason": "string?"
+      },
+      "returns": "true: ends the session and drops the connection",
+      "status": "alpha server contract",
+      "errors": [
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.players.notify",
+      "permission": "players.notify",
+      "input": {
+        "session": "string",
+        "text": "string 1-1000 bytes"
+      },
+      "returns": "true: a line of text to that player",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid: text must be 1-1000 bytes"
+      ]
+    },
+    {
+      "name": "msix.characters.get",
+      "permission": "characters.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "character: {character_id, account_id, name, state, appearance, metadata, created_at, last_played_at}",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.list",
+      "permission": "characters.read",
+      "input": {
+        "account_id": "string",
+        "include_retired": "boolean?"
+      },
+      "returns": "array of character (this server only)",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.characters.create",
+      "permission": "characters.manage",
+      "input": {
+        "account_id": "string",
+        "name": "string 3-24",
+        "appearance": "table",
+        "metadata": "table?"
+      },
+      "returns": "character",
+      "status": "alpha server contract",
+      "errors": [
+        "slot-limit:",
+        "name-taken:",
+        "invalid:",
+        "unsupported:"
+      ]
+    },
+    {
+      "name": "msix.characters.attributes",
+      "permission": "characters.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "table of the server-defined attributes",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.set_attribute",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string",
+        "value": "string | number | boolean"
+      },
+      "returns": "true (type and bounds checked)",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.add_attribute",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string",
+        "delta": "integer"
+      },
+      "returns": "integer: the new value (bounds and overflow checked)",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.outfits.save",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string",
+        "outfit": "table"
+      },
+      "returns": "true: creates or replaces (at most 20 per character by default)",
+      "status": "alpha server contract",
+      "errors": [
+        "slot-limit:",
+        "invalid:",
+        "unsupported:"
+      ]
+    },
+    {
+      "name": "msix.characters.outfits.list",
+      "permission": "characters.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "array of {name, outfit, created_at}",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.characters.outfits.apply",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string"
+      },
+      "returns": "table: the new appearance",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.characters.outfits.delete",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.data.get",
+      "permission": "characters.data",
+      "input": {
+        "character_id": "string",
+        "key": "string"
+      },
+      "returns": "the value this resource stored for the character, or nil",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.characters.data.set",
+      "permission": "characters.data",
+      "input": {
+        "character_id": "string",
+        "key": "string",
+        "value": "string | number | boolean | table, at most 64 KiB as JSON"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "too_large:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.data.delete",
+      "permission": "characters.data",
+      "input": {
+        "character_id": "string",
+        "key": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.characters.data.keys",
+      "permission": "characters.data",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "array of string: this resource's keys for the character",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.economy.balance",
+      "permission": "economy.read",
+      "input": {
+        "character_id": "string (or owner)",
+        "owner": "{kind, id}?",
+        "currency": "string",
+        "kind": "string? (cash or bank, default cash)"
+      },
+      "returns": "account: {account_id, owner, currency, kind, balance}; an account never used has account_id \"\" and balance 0",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.economy.accounts",
+      "permission": "economy.read",
+      "input": {
+        "character_id": "string (or owner)",
+        "owner": "{kind, id}?"
+      },
+      "returns": "array of account",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.economy.ledger",
+      "permission": "economy.read",
+      "input": {
+        "account_id": "string",
+        "limit": "integer 1-1000? (default 50)"
+      },
+      "returns": "array of {transaction_id, kind, reason, actor, delta, balance_after, time}, newest first",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.economy.transfer",
+      "permission": "economy.transfer",
+      "input": {
+        "from_character": "string",
+        "from_kind": "string? (default cash)",
+        "to_character": "string (or to_owner)",
+        "to_owner": "{kind, id}?",
+        "to_kind": "string? (default bank)",
+        "currency": "string",
+        "amount": "integer > 0 (cents)",
+        "reason": "string?",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer: {transaction_id, from_balance, to_balance, replayed}",
+      "status": "alpha server contract",
+      "errors": [
+        "insufficient-funds:",
+        "amount-limit:",
+        "balance-limit:",
+        "not-found:",
+        "retired:",
+        "no-session:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.economy.deposit",
+      "permission": "economy.transfer",
+      "input": {
+        "character_id": "string",
+        "currency": "string",
+        "amount": "integer > 0 (cents)",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer (cash to bank)",
+      "status": "alpha server contract",
+      "errors": [
+        "insufficient-funds:",
+        "amount-limit:",
+        "balance-limit:",
+        "not-found:",
+        "retired:",
+        "no-session:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.economy.withdraw",
+      "permission": "economy.transfer",
+      "input": {
+        "character_id": "string",
+        "currency": "string",
+        "amount": "integer > 0 (cents)",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer (bank to cash)",
+      "status": "alpha server contract",
+      "errors": [
+        "insufficient-funds:",
+        "amount-limit:",
+        "balance-limit:",
+        "not-found:",
+        "retired:",
+        "no-session:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.economy.grant",
+      "permission": "economy.admin",
+      "input": {
+        "character_id": "string (or owner)",
+        "owner": "{kind, id}?",
+        "currency": "string",
+        "amount": "integer > 0 (cents)",
+        "kind": "string? (default bank)",
+        "reason": "string?",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer: creates money (salaries, rewards)",
+      "status": "alpha server contract",
+      "errors": [
+        "amount-limit:",
+        "balance-limit:",
+        "not-found:",
+        "retired:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.economy.take",
+      "permission": "economy.admin",
+      "input": {
+        "character_id": "string (or owner)",
+        "owner": "{kind, id}?",
+        "currency": "string",
+        "amount": "integer > 0 (cents)",
+        "kind": "string? (default bank)",
+        "reason": "string?",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer: destroys money (fines, fees)",
+      "status": "alpha server contract",
+      "errors": [
+        "insufficient-funds:",
+        "amount-limit:",
+        "not-found:",
+        "retired:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.economy.currencies",
+      "permission": "economy.read",
+      "input": {},
+      "returns": "array of {code, name, max_balance, max_transaction}",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.inventory.definitions",
+      "permission": "inventory.read",
+      "input": {},
+      "returns": "array of item definitions",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.inventory.container",
+      "permission": "inventory.read",
+      "input": {
+        "character_id": "string (or owner)",
+        "owner": "{kind, id}?",
+        "kind": "string? (default main)"
+      },
+      "returns": "container: {container_id, owner, kind, slots, max_weight}; a character's main container is created on first use",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.inventory.items",
+      "permission": "inventory.read",
+      "input": {
+        "container_id": "string"
+      },
+      "returns": "array of item: {item_id, container_id, def_id, quantity, slot, equipped, metadata}",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.inventory.add",
+      "permission": "inventory.admin",
+      "input": {
+        "container_id": "string (or character_id or owner)",
+        "character_id": "string?",
+        "owner": "{kind, id}?",
+        "kind": "string?",
+        "def_id": "string",
+        "quantity": "integer > 0",
+        "metadata": "table?",
+        "request_key": "string 1-128?"
+      },
+      "returns": "array of item: the stacks created or increased, all or nothing",
+      "status": "alpha server contract",
+      "errors": [
+        "capacity:",
+        "not-found:",
+        "invalid:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.inventory.remove",
+      "permission": "inventory.manage",
+      "input": {
+        "item_id": "string",
+        "quantity": "integer > 0"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:",
+        "invalid:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.inventory.move",
+      "permission": "inventory.manage",
+      "input": {
+        "character_id": "string",
+        "item_id": "string",
+        "to_container": "string",
+        "quantity": "integer > 0"
+      },
+      "returns": "array of item: the resulting stacks",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "capacity:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.inventory.equip",
+      "permission": "inventory.manage",
+      "input": {
+        "character_id": "string",
+        "item_id": "string"
+      },
+      "returns": "item, with equipped set to its definition's slot",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "invalid:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.inventory.unequip",
+      "permission": "inventory.manage",
+      "input": {
+        "character_id": "string",
+        "slot": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.inventory.define_item",
+      "permission": "gameplay.define",
+      "input": {
+        "id": "string",
+        "label": "string?",
+        "stackable": "boolean? (default true)",
+        "max_stack": "integer?",
+        "weight": "integer?",
+        "equip_slot": "string?",
+        "metadata": "table?"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:"
+      ]
+    },
+    {
+      "name": "msix.shops.get",
+      "permission": "shops.buy",
+      "input": {
+        "shop_id": "string"
+      },
+      "returns": "shop: {shop_id, name, currency, listings = {{def_id, price, stock}}}; stock -1 is unlimited",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.shops.purchase",
+      "permission": "shops.buy",
+      "input": {
+        "character_id": "string",
+        "shop_id": "string",
+        "def_id": "string",
+        "quantity": "integer? (default 1)",
+        "payment": "string? (cash or bank, default cash)",
+        "request_key": "string 1-128?"
+      },
+      "returns": "{transaction_id, total, balance, items, replayed}: payment, stock and items in one transaction",
+      "status": "alpha server contract",
+      "errors": [
+        "insufficient-funds:",
+        "out-of-stock:",
+        "capacity:",
+        "not-found:",
+        "no-session:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.shops.define",
+      "permission": "gameplay.define",
+      "input": {
+        "id": "string",
+        "name": "string?",
+        "currency": "string",
+        "revenue_owner": "{kind, id}?",
+        "listings": "array of {def_id, price, stock?}"
+      },
+      "returns": "true (replaces the listings)",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.get",
+      "permission": "property.read",
+      "input": {
+        "property_id": "string"
+      },
+      "returns": "property: {property_id, kind, name, currency, price, rent, resale_percent, interior_id, instance_mode, entry, exit, storage_slots, metadata, state, owners, tenant, paid_until}",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.list",
+      "permission": "property.read",
+      "input": {
+        "kind": "string?",
+        "state": "string? (available, owned or rented)"
+      },
+      "returns": "array of property",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.property.of_character",
+      "permission": "property.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "array of property: owned, co-owned or rented",
+      "status": "alpha server contract",
+      "errors": []
+    },
+    {
+      "name": "msix.property.access_level",
+      "permission": "property.read",
+      "input": {
+        "character_id": "string",
+        "property_id": "string"
+      },
+      "returns": "string: none, guest, resident, manager, tenant, co_owner or owner",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.can_enter",
+      "permission": "property.read",
+      "input": {
+        "character_id": "string",
+        "property_id": "string"
+      },
+      "returns": "boolean: any access level above none",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.purchase",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "payment": "string? (default bank)",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer",
+      "status": "alpha server contract",
+      "errors": [
+        "unavailable:",
+        "insufficient-funds:",
+        "not-found:",
+        "no-session:",
+        "request-reused:"
+      ]
+    },
+    {
+      "name": "msix.property.sell",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer: the owner receives resale_percent of what they paid",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.rent",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "periods": "integer 1-52?",
+        "payment": "string?",
+        "request_key": "string 1-128?"
+      },
+      "returns": "transfer (extends the character's own rental)",
+      "status": "alpha server contract",
+      "errors": [
+        "unavailable:",
+        "insufficient-funds:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.end_rental",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.grant_access",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "target_id": "string",
+        "level": "string (guest, resident or manager)",
+        "expires_at": "integer? (Unix ms)"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:",
+        "invalid:"
+      ]
+    },
+    {
+      "name": "msix.property.revoke_access",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "target_id": "string"
+      },
+      "returns": "true",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.storage",
+      "permission": "property.manage",
+      "input": {
+        "property_id": "string"
+      },
+      "returns": "container: the property's storage; residents and above may use it",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.define",
+      "permission": "gameplay.define",
+      "input": {
+        "id": "string",
+        "kind": "string",
+        "name": "string?",
+        "currency": "string",
+        "price": "integer?",
+        "rent_price": "integer?",
+        "rent_period_s": "integer?",
+        "resale_percent": "integer?",
+        "interior_id": "string",
+        "instance_mode": "string?",
+        "entry": "{x, y, z, heading, world}",
+        "exit": "{x, y, z, heading, world}",
+        "storage_slots": "integer?",
+        "metadata": "table?"
+      },
+      "returns": "true (ownership is kept)",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:"
+      ]
     }
   ]
 }

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { connect } from "../ui/index.mjs";
+import { generate } from "../tools/generate-lua.mjs";
 const load = async name => JSON.parse(await readFile(new URL(`../api/${name}`, import.meta.url)));
 test("the host bridge keeps its original permission enforcement", async () => {
   const bridge = {hosted:true, async request(){throw new Error("permission denied")}, on(){}, info(){}};
@@ -30,7 +31,7 @@ test("0.2.38 store, page and permission methods are catalogued and annotated", a
   for (const [name, permission] of Object.entries(expected)) {
     const m = api.methods.find(m=>m.name===name);
     assert.ok(m, name); assert.equal(m.permission, permission, name); assert.equal(m.since, "0.2.38", name);
-    assert.match(lua, new RegExp(`---@field ${name.split(".").pop()} fun\\(`), name);
+    assert.ok(lua.includes(`\nfunction ${name}(`), name);
   }
 });
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
@@ -56,4 +57,64 @@ test("operator roles inherit from a defined role and each in-game command has on
   const all = Object.values(ops.in_game_commands).flat();
   assert.equal(new Set(all).size, all.length);
   assert.ok(ops.commands.every(c=>c.permission.startsWith("sixm.operators.")));
+});
+test("lua/sixm.lua is generated from the current catalogue", async () => {
+  const lua = (await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8")).replace(/\r\n/g, "\n");
+  assert.equal(lua, await generate(), "run node tools/generate-lua.mjs");
+});
+test("every catalogued function is annotated and belongs to a documented namespace", async () => {
+  const core = await load("core.json"), gameplay = await load("gameplay.json"), ns = await load("namespaces.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const names = [...core.functions.map(f=>f.name), ...gameplay.methods.map(m=>m.name)];
+  assert.equal(new Set(names).size, names.length, "a function is catalogued twice");
+  const spaces = new Map(ns.namespaces.map(n=>[n.name, n]));
+  for (const name of names) {
+    assert.ok(lua.includes(`\nfunction ${name}(`), name);
+    const parts = name.split(".");
+    const space = parts.length === 2 ? "msix" : parts.slice(0, 2).join(".");
+    assert.ok(spaces.has(space), `${name}: no namespace ${space} in namespaces.json`);
+  }
+  for (const n of ns.namespaces) {
+    assert.ok(n.title && n.summary && n.example.includes("msix"), n.name);
+    assert.match(n.guide, /^(developers|cookbook|hosting)\/[A-Za-z0-9-]+\.md$/, n.name);
+  }
+  for (const f of core.fields) assert.match(lua, new RegExp(`---@field ${f.name.split(".").pop()} `), f.name);
+});
+test("the core catalogue states each function's permission, parameters and errors", async () => {
+  const core = await load("core.json");
+  for (const f of core.functions) {
+    assert.ok(f.permission === "none" || core.baseline.includes(f.permission) || f.permission === "commands.register", f.name);
+    assert.ok(Array.isArray(f.params) && f.params.every(p=>p.name && p.type), f.name);
+    assert.ok(f.returns && f.returns.type && Array.isArray(f.errors) && f.status, f.name);
+  }
+  for (const name of ["msix.on", "msix.emit", "msix.timer.every", "msix.commands.register", "msix.exports.define", "msix.resources.call", "msix.time.now_ms"])
+    assert.ok(core.functions.some(f=>f.name===name), name);
+});
+test("gameplay services, sessions and positional functions are catalogued with their errors", async () => {
+  const api = await load("gameplay.json");
+  const get = name => api.methods.find(m=>m.name===name);
+  for (const [name, permission] of Object.entries({
+    "msix.session.character": "sessions.read", "msix.players.notify": "players.notify", "msix.characters.data.set": "characters.data",
+    "msix.economy.transfer": "economy.transfer", "msix.economy.grant": "economy.admin", "msix.inventory.add": "inventory.admin",
+    "msix.shops.purchase": "shops.buy", "msix.property.purchase": "property.manage"})) {
+    assert.equal(get(name)?.permission, permission, name);
+    assert.ok(get(name).errors.length > 0, name);
+  }
+  assert.ok(get("msix.economy.transfer").errors.some(e=>e.startsWith("insufficient-funds")));
+  for (const m of api.methods) if (m.errors !== undefined) assert.ok(m.errors.every(e=>typeof e === "string"), m.name);
+  for (const name of ["msix.store.get", "msix.store.set", "msix.ui.error", "msix.ui.call"]) assert.equal(get(name).args, "positional", name);
+  assert.equal(get("msix.ui.register_method").args, undefined, "register_method takes a table");
+  assert.equal(get("msix.store.keys").args, "optional table", "store.keys takes an optional table");
+  for (const m of api.methods) assert.ok([undefined, "positional", "optional table"].includes(m.args), m.name);
+});
+test("the test kit annotations cover every public method of the fake server", async () => {
+  const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  const meta = await readFile(new URL("../lua/sixm_test_meta.lua", import.meta.url), "utf8");
+  const methods = [...kit.matchAll(/^function Server:([a-z]\w*)\(/gm)].map(m=>m[1]);
+  assert.ok(methods.length >= 15);
+  for (const m of methods) assert.ok(meta.includes(`function Server:${m}(`), m);
+  for (const fn of ["eq", "ok", "fails"]) assert.ok(meta.includes(`function test.${fn}(`), fn);
+  const luarc = JSON.parse(await readFile(new URL("../editor/.luarc.json", import.meta.url), "utf8"));
+  assert.equal(luarc["runtime.version"], "Lua 5.4");
+  assert.ok(luarc["workspace.library"].some(p=>p.endsWith("sdk/lua")));
 });

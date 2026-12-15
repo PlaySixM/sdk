@@ -6,15 +6,56 @@ Run `node --test test/*.test.mjs` with Node.js 20 or newer. The [developer guide
 
 | File | Describes |
 |---|---|
-| `api/gameplay.json` | Lua functions on the server (`msix.*`): arguments, result shapes and required permissions |
+| `api/core.json` | The core Lua functions every resource has: events, timers, commands, exports, files, logging, time |
+| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, pages, characters, economy, inventory, shops and property, with arguments, result shapes, required permissions and errors |
+| `api/namespaces.json` | One entry per `msix.*` namespace: a summary, its guide and an example |
 | `api/events.json` | Server session and gameplay events |
 | `api/ui.json` | Methods and events available to in-game UI pages: lobby chat, the player list and the HUD wallet |
 | `api/operators.json` | Server operator roles, their permissions and the commands that manage them |
-| `lua/sixm.lua` | Editor annotations for the Lua API |
+| `lua/sixm.lua` | Editor annotations (LuaLS / EmmyLua) for the whole `msix.*` API, generated from `api/*.json` by `tools/generate-lua.mjs` |
+| `lua/sixm_test_meta.lua` | Editor annotations for a resource's `test.lua`: `test`, `test.eq` and the fake server `s` |
+| `editor/.luarc.json` | An example editor configuration for a folder of resources (see [Editor setup](#editor-setup-vs-code)) |
 | `lua/sixm_test.lua` | The offline test kit: `lua5.4 lua/sixm_test.lua <resource folder>` runs the resource's `test.lua` against a fake server, without a game, account or database |
 | `ui/` | `connect()` for the UI bridge, with type hints |
 
 A Lua resource runs in the server's embedded Lua environment. The server operator must grant its requested permissions. Server-authoritative vehicle records and seat leases have automated integration coverage. In-game vehicle creation, animation, passenger presentation and custom asset registration remain experimental or unavailable on some hosts.
+
+## Editor setup (VS Code)
+
+With the annotations, VS Code completes every `msix.*` function, shows its arguments, permission and errors on hover, and warns about wrong field names and types.
+
+1. Install the **Lua** extension by sumneko (LuaLS) in VS Code. Any editor that runs the Lua language server works the same way.
+2. Clone this repository next to the folder that holds your resources:
+
+   ```text
+   dev/
+     sdk/                  git clone https://github.com/PlaySixM/sdk
+     my-resources/         the folder you open in VS Code
+       .luarc.json
+       acme.taxi/
+         resource.toml
+         main.lua
+         test.lua
+   ```
+
+3. Copy [`editor/.luarc.json`](editor/.luarc.json) into `my-resources/`. It sets Lua 5.4, points the language server at `../sdk/lua`, and marks `io`, `debug` and `package` as unavailable, as they are on a SixM server:
+
+   ```json
+   {
+     "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+     "runtime.version": "Lua 5.4",
+     "runtime.builtin": {"io": "disable", "debug": "disable", "package": "disable"},
+     "workspace.library": ["../sdk/lua"],
+     "workspace.checkThirdParty": false
+   }
+   ```
+
+   If the SDK is somewhere else, change `workspace.library` to its `lua` folder (an absolute path works too).
+4. Open `my-resources/` in VS Code and reload the window. Hover `msix.economy.transfer` in a script to check that it works.
+
+The annotations are for the editor only. Never copy `sixm.lua` into a resource or list it in `scripts`: the server provides the real `msix` table. When you update the SDK (`git pull`), the editor picks up the new functions.
+
+`lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
 
 ### New in 0.2.38
 

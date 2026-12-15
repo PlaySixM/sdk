@@ -1,0 +1,129 @@
+--- Editor annotations for a resource's test.lua (the offline test kit, lua/sixm_test.lua).
+--- Hand-written to match sixm_test.lua. Never list it in a resource's scripts.
+---@meta
+
+---A fresh fake server for one test case. Set it up (stub, dependency, config, deny) before the
+---resource starts; the first command, event, timer or page call starts it.
+---@class SixMTestServer
+---@field logs {level: string, text: string}[] Lines the resource logged
+---@field errors {context: string, error: string, expected: boolean?}[] Script errors
+---@field emitted {name: string, payload: any}[] Events the resource emitted
+local Server = {}
+
+---Stands in for a server function the fake does not provide, such as "world.player_pose".
+---@param name string The function's name without "msix.": "session.character"
+---@param fn function Receives the same arguments as the real function
+---@param permission? string The permission the real function needs
+---@return SixMTestServer
+function Server:stub(name, fn, permission) end
+
+---Provides a declared dependency and its exports.
+---@param id string
+---@param spec {exports: table<string, function>}
+---@return SixMTestServer
+function Server:dependency(id, spec) end
+
+---Overrides keys of the resource's config.toml.
+---@param overrides table
+---@return SixMTestServer
+function Server:config(overrides) end
+
+---Models a server that did not grant this permission.
+---@param permission string
+---@return SixMTestServer
+function Server:deny(permission) end
+
+---A player who is online.
+---@param p {session: string, name: string?, character_id: string?, account_id: string?, display_name: string?}
+---@return SixMTestServer
+function Server:player(p) end
+
+---The player leaves (their session is gone).
+---@param session string
+function Server:leave(session) end
+
+---Starts the resource now (it also starts on the first command, event or page call).
+---@return SixMTestServer
+function Server:start() end
+
+---Runs a command and returns its reply. A failing command fails the test.
+---@param name string
+---@param args? string[] For a player command, the session first: {"s1", "arg"}
+---@param invoker? SixMInvoker Default: the console
+---@return any
+function Server:command(name, args, invoker) end
+
+---Runs a command and returns ok, reply_or_error.
+---@param name string
+---@param args? string[]
+---@param invoker? SixMInvoker
+---@return boolean ok
+---@return any reply_or_error
+function Server:try_command(name, args, invoker) end
+
+---A server event, delivered with everything the resource emits in response. Any name, session.* included.
+---@param event string
+---@param payload? table
+function Server:emit(event, payload) end
+
+---Moves the clock forward; due timers fire in order.
+---@param ms integer
+function Server:advance(ms) end
+
+---Calls a page method as that player's page.
+---@param method string
+---@param params? table
+---@param session string A player added with s:player
+---@return {ok: boolean, result: any, code: string?, message: string?}
+function Server:ui(method, params, session) end
+
+---Calls one of the resource's exports as a dependent resource would.
+---@param name string
+---@return any
+function Server:export(name, ...) end
+
+---Messages sent to players (ui.emit, ui.send, notify), filtered by any of their fields.
+---@param filter? {name: string?, to: any, kind: string?}
+---@return {kind: string, to: any, name: string?, data: any}[]
+function Server:messages(filter) end
+
+---Forgets the messages sent so far.
+function Server:clear_messages() end
+
+---A value in the resource's store.
+---@param key string
+---@return any
+function Server:store_get(key) end
+
+---Puts a value in the resource's store.
+---@param key string
+---@param value any
+function Server:store_set(key, value) end
+
+---From here on, script errors in events, timers and page methods do not fail the test.
+function Server:expect_errors() end
+
+---@class SixMTest
+---@field config table The resource's config.toml
+---@field manifest table The resource's resource.toml
+---@overload fun(name: string, fn: fun(s: SixMTestServer))
+test = {}
+
+---Fails unless the values are equal (tables compared deeply).
+---@param actual any
+---@param expected any
+---@param message? string
+function test.eq(actual, expected, message) end
+
+---Fails unless the value is true (anything but false and nil).
+---@param value any
+---@param message? string
+---@return any
+function test.ok(value, message) end
+
+---Fails unless fn raises an error containing text.
+---@param fn function
+---@param text? string
+---@param message? string
+---@return string error
+function test.fails(fn, text, message) end

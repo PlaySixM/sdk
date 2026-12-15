@@ -12,3 +12,4 @@ jobs:
       - name: Test
         run: |
           node --test test/sdk.test.mjs
+          node tools/generate-lua.mjs --check

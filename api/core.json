@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "notes": "The core of the Lua API every SixM resource has: events, timers, commands, exports, files, logging, time and its own manifest. Unlike the gameplay functions in gameplay.json, these take positional arguments. A permission marked baseline is held by every resource without asking; the others must be requested in resource.toml and granted in gameplay.toml [grants].",
+  "baseline": ["log", "events.listen", "events.emit", "timers", "exports", "resources.call", "files.read"],
+  "fields": [
+    {
+      "name": "msix.resource",
+      "type": "SixMResourceInfo",
+      "doc": "This resource: id (the folder name, \"acme.taxi\"), name, version (\"1.2.0\") and folder, from resource.toml.",
+      "status": "server tested"
+    },
+    {
+      "name": "msix.config",
+      "type": "table",
+      "doc": "The resource's config.toml as a table, with the server owner's [resource_config.\"<id>\"] overrides from gameplay.toml applied. {} without a config file.",
+      "status": "server tested"
+    }
+  ],
+  "functions": [
+    {
+      "name": "msix.on",
+      "permission": "events.listen",
+      "params": [
+        {"name": "event", "type": "string", "doc": "1-64 of a-z 0-9 _ - . :, starting with a letter"},
+        {"name": "handler", "type": "fun(payload: any, info: SixMEventInfo)", "doc": "Runs after the emitting call returns, in order"}
+      ],
+      "returns": {"type": "integer", "doc": "A listener id for msix.off"},
+      "errors": ["invalid event name '<name>'", "more than 256 listeners in one resource"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.off",
+      "permission": "events.listen",
+      "params": [{"name": "id", "type": "integer", "doc": "The id msix.on returned"}],
+      "returns": {"type": "boolean", "doc": "true when the listener existed"},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.emit",
+      "permission": "events.emit",
+      "params": [
+        {"name": "event", "type": "string", "doc": "Start it with your resource id: \"acme.taxi.ride_started\""},
+        {"name": "payload", "type": "any", "optional": true, "doc": "Plain data, copied; at most 1 MiB"}
+      ],
+      "returns": {"type": "nil", "doc": "The event is queued and delivered to every listening resource, this one included, after the current call returns"},
+      "errors": ["events starting with 'session.' (and resource., player., server., host., gameplay.) come only from the server", "the event queue is full (8 MiB per resource, 64 MiB in total)"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.timer.after",
+      "permission": "timers",
+      "params": [
+        {"name": "ms", "type": "integer", "doc": "0 to 86,400,000 ms (24 hours)"},
+        {"name": "fn", "type": "fun()", "doc": "Runs once"}
+      ],
+      "returns": {"type": "integer", "doc": "A timer id for msix.timer.cancel"},
+      "errors": ["timer delay must be 0-86400000 ms", "more than 256 timers in one resource"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.timer.every",
+      "permission": "timers",
+      "params": [
+        {"name": "ms", "type": "integer", "doc": "1 to 86,400,000 ms. Precision is one server tick; a late timer never fires several times to catch up"},
+        {"name": "fn", "type": "fun()", "doc": "Runs every interval until cancelled"}
+      ],
+      "returns": {"type": "integer", "doc": "A timer id for msix.timer.cancel"},
+      "errors": ["timer delay must be 1-86400000 ms", "more than 256 timers in one resource"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.timer.cancel",
+      "permission": "timers",
+      "params": [{"name": "id", "type": "integer", "doc": "The id after or every returned"}],
+      "returns": {"type": "boolean", "doc": "true when the timer was still pending"},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.commands.register",
+      "permission": "commands.register",
+      "params": [
+        {"name": "name", "type": "string", "doc": "1-32 of a-z 0-9 _ -, unique on the server"},
+        {"name": "description", "type": "string", "doc": "Usage text shown in help"},
+        {"name": "handler", "type": "fun(args: string[], invoker: SixMInvoker): any", "doc": "args are the words after the name. For a player command the server inserts the player's own session as args[1]. The return value is the reply; error() reports a failure to the caller"}
+      ],
+      "returns": {"type": "nil", "doc": "The console runs it with script <name> [args]; players run it as /<name> once gameplay.toml [player_commands] allowed lists it"},
+      "errors": ["commands.register requires permission 'commands.register'", "invalid command name", "command '<name>' is already registered", "more than 64 commands in one resource"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.exports.define",
+      "permission": "exports",
+      "params": [
+        {"name": "name", "type": "string", "doc": "A Lua identifier"},
+        {"name": "fn", "type": "function", "doc": "Called synchronously by resources that depend on this one"},
+        {"name": "options", "type": "{allow: string[]?}", "optional": true, "doc": "allow: only these resource ids may call it"}
+      ],
+      "returns": {"type": "nil", "doc": ""},
+      "errors": ["invalid export name", "more than 64 exports in one resource"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.resources.call",
+      "permission": "resources.call",
+      "params": [
+        {"name": "id", "type": "string", "doc": "A resource listed in this resource's [dependencies]"},
+        {"name": "export", "type": "string", "doc": "The export name"},
+        {"name": "...", "type": "any", "doc": "Arguments, copied"}
+      ],
+      "returns": {"type": "any", "doc": "The export's result, copied. Errors in the export propagate to the caller"},
+      "errors": ["<id> is not a declared dependency", "export '<name>' of <id> does not exist", "the caller is not in the export's allow list", "more than 8 nested calls"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.files.read",
+      "permission": "files.read",
+      "params": [{"name": "path", "type": "string", "doc": "Relative to the resource folder; it cannot leave it"}],
+      "returns": {"type": "string", "doc": "The file's contents (at most 1 MiB)"},
+      "errors": ["path outside the resource", "file too large", "file not found"],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.log.debug",
+      "permission": "log",
+      "params": [{"name": "...", "type": "any", "doc": "Values joined with tabs"}],
+      "returns": {"type": "nil", "doc": "A resource_log line tagged with the resource id. 100 lines a second per resource, bursts of 200"},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.log.info",
+      "permission": "log",
+      "params": [{"name": "...", "type": "any", "doc": "Values joined with tabs. print(...) is the same"}],
+      "returns": {"type": "nil", "doc": ""},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.log.warn",
+      "permission": "log",
+      "params": [{"name": "...", "type": "any", "doc": "Values joined with tabs"}],
+      "returns": {"type": "nil", "doc": ""},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.log.error",
+      "permission": "log",
+      "params": [{"name": "...", "type": "any", "doc": "Values joined with tabs. Logging an error does not count towards the error limit; raising one does"}],
+      "returns": {"type": "nil", "doc": ""},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.has_permission",
+      "permission": "none",
+      "params": [{"name": "permission", "type": "string", "doc": "A permission name such as \"store\""}],
+      "returns": {"type": "boolean", "doc": "true when this resource requested it and the owner granted it (or it is in the baseline)"},
+      "errors": [],
+      "status": "server tested"
+    },
+    {
+      "name": "msix.time.now_ms",
+      "permission": "none",
+      "params": [],
+      "returns": {"type": "integer", "doc": "Milliseconds since the server started, monotonic: use it to measure durations. os.time() and os.date() give the wall clock"},
+      "errors": [],
+      "status": "server tested"
+    }
+  ]
+}
