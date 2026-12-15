@@ -82,7 +82,7 @@ Anyone using this SDK to write resources: start a project with `tools/new-projec
 
 11. Headings in the Lua API, in `online.*` events and in configuration are **degrees**, clockwise
     from +Y (`pose.heading`, spawn points, `msix.online.set_spawn`). Do not convert them in Lua.
-    In this GTA VI build the game's own natives (`SET_ENTITY_HEADING`, `GET_ENTITY_HEADING`,
+    In the current game build the game's own natives (`SET_ENTITY_HEADING`, `GET_ENTITY_HEADING`,
     `SET_CAM_PARAMS` rotation) take **radians**; SixM's game module converts at the native call.
     Only code that calls those natives directly converts, and only there.
 
