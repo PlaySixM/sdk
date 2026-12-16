@@ -1,6 +1,6 @@
 # SixM community SDK
 
-This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.41; a 0.2.40 server lacks what "New in 0.2.41" below lists. A running server or game is optional for development.
+This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.41.7 (the 0.2.41 server's hotfix release); a 0.2.41 server lacks what "New in 0.2.41.7" below lists, and a 0.2.40 server what "New in 0.2.41" lists. A running server or game is optional for development.
 
 New here? The [quickstart](https://github.com/PlaySixM/docs/blob/main/developers/quickstart.md) runs your first resource on a local server in about five minutes.
 
@@ -93,6 +93,13 @@ With the annotations, VS Code completes every `msix.*` function, shows its argum
 The annotations are for the editor only. Never copy `sixm.lua` into a resource or list it in `scripts`: the server provides the real `msix` table. When you update the SDK (`git pull`), the editor picks up the new functions.
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
+
+### New in 0.2.41.7
+
+- **Lua:** `msix.vehicles.spawn_driven` takes `bound = false`: the car is not removed when its character stops playing (another player may be driving it); it still goes once it stood empty for `idle_despawn_s`. Older servers ignore the field and bind the car as before.
+- **Vehicle catalogue:** `metadata.air = true` on a model streams it as an aircraft (seen within `[vehicles] air_stream_radius_m`, sent every tick it moves) whatever its category; the server package's catalogue sets it on `lazer`. `msix.vehicles.models` returns the metadata as before.
+- **Vehicles:** the server no longer refuses a driver's samples for speed, in the open world or in a race or mission. A jump no driving explains (a teleport, a respawn) moves the car there as a relocation instead of being refused; a resource that relied on the old refusals (for example a race that expected a car's long jump to be refused) must check positions itself.
+- **Players:** a player whose game puts them more than 30 m from where the server has them (a teleport, an apartment door) is moved there by the server (the client must be 0.2.41.4 or newer; older clients are unchanged).
 
 ### New in 0.2.41
 
