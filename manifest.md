@@ -31,7 +31,7 @@ A page the server sends to players (`[client] ui`) may request only `app.call:<i
 
 - **No inline code.** Pages run under the Content-Security-Policy `script-src 'self'`: a `<script>` without `src` and `onclick="..."`-style attributes never run. Load your code from a `.js` file in the page folder (`<script src="shop.js"></script>`). Inline `<style>` is fine.
 
-A page that breaks either rule is still sent, but it draws and does nothing. The server prints a `content_warning` line at start and `sixm-server --check-resources` lists it as a warning. `sixm-server --new-resource <id> --ui` in 0.2.40 writes a page that calls one method, without an `api.json` and without a `[client] ui` line: add both to send it to players.
+A page that breaks either rule is still sent, but it draws and does nothing. The server prints a `content_warning` line at start and `sixm-server --check-resources` lists it as a warning. `sixm-server --new-resource <id> --ui` writes a page that calls one method, with its `api.json` and the `[client] ui` line (0.2.41; in 0.2.40 it wrote neither: add both to send such a page to players).
 
 `api/events.json` covers server events. For example, the UI host can also receive `session.loading` and `session.spawned` if the runtime supplies them. Subscribe only to the events your server and host advertise. The host's network and content security policies remain in effect.
 

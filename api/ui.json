@@ -102,6 +102,12 @@
                     "moderator",
                     "viewer"
                   ]
+                },
+                "session": {
+                  "type": "string"
+                },
+                "blocked": {
+                  "type": "boolean"
                 }
               }
             }
@@ -118,7 +124,7 @@
           }
         }
       },
-      "notes": "SixM Online player list (Page Up): the server's name and capacity, and every player on it sorted by name: name, ping_ms (the round trip that player's own client reports; absent when unknown), voice (unavailable: no voice chat, off, on, talking) me (your own row) and role (server operators only: owner, admin, developer, moderator or viewer). Untrusted text.",
+      "notes": "SixM Online player list (Page Up): the server's name and capacity, and every player on it sorted by name: name, ping_ms (the round trip that player's own client reports; absent when unknown), voice (unavailable: no voice chat, off, on, talking) me (your own row), role (server operators only: owner, admin, developer, moderator or viewer), session (what the player actions name; 0.2.41) and blocked (true when you block that player's teleports; 0.2.41). Untrusted text.",
       "example": {
         "params": null,
         "result": {
@@ -128,18 +134,317 @@
               "name": "Ana",
               "ping_ms": 38,
               "voice": "talking",
-              "me": true
+              "me": true,
+              "session": "1"
             },
             {
               "name": "Bo",
               "voice": "unavailable",
               "me": false,
-              "role": "moderator"
+              "role": "moderator",
+              "session": "2"
             }
           ],
           "capacity": 16,
           "profile": "online",
           "realm": "official"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.waypoint",
+      "permission": "app.call:online.players.waypoint",
+      "params": {
+        "type": "object",
+        "properties": {
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "player": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "distance_m": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "notes": "SixM Online player actions (online.chat 1.4, F8 > Online > Players > a player; 0.2.41). player is a session from online.players.list; never your own. Refused during a race, co-op mission, minigolf or pool game, for a player in another session, and when the server turns the action off (online.chat config). A GPS waypoint at the player's server position, at any distance; without player, the nearest other player of your session (name and distance in text). The position arrives as the event online.player.waypoint {x, y, z, name}. One waypoint or locate a second (locate_interval_s). Refused when that player blocks you.",
+      "example": {
+        "params": {
+          "player": "2"
+        },
+        "result": {
+          "text": "Waypoint set to Bo",
+          "player": "2",
+          "name": "Bo"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.locate",
+      "permission": "app.call:online.players.locate",
+      "params": {
+        "type": "object",
+        "properties": {
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "players"
+        ],
+        "properties": {
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "session",
+                "name",
+                "x",
+                "y",
+                "z",
+                "heading"
+              ],
+              "properties": {
+                "session": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                },
+                "heading": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "notes": "SixM Online player actions (online.chat 1.4, F8 > Online > Players > a player; 0.2.41). player is a session from online.players.list; never your own. For a player in another session, and when the server turns the action off (online.chat config). Positions only, no game effect: one player, or everyone else in your session (players who block you are left out). Works during an activity. Shares the waypoint rate limit.",
+      "example": {
+        "params": null,
+        "result": {
+          "players": [
+            {
+              "session": "2",
+              "name": "Bo",
+              "x": 3000,
+              "y": 0,
+              "z": 15,
+              "heading": 90
+            }
+          ]
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.teleport",
+      "permission": "app.call:online.players.teleport",
+      "params": {
+        "type": "object",
+        "required": [
+          "player"
+        ],
+        "properties": {
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "player": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online player actions (online.chat 1.4, F8 > Online > Players > a player; 0.2.41). player is a session from online.players.list; never your own. Refused during a race, co-op mission, minigolf or pool game, for a player in another session, and when the server turns the action off (online.chat config). Sends you the event online.player.teleport {x, y, z, heading, name}; your game places you (and the car you drive) behind them once the ground has loaded. teleport_cooldown_s (20) between teleports. Ends spectating. Refused when that player blocks you or is in an activity.",
+      "example": {
+        "params": {
+          "player": "2"
+        },
+        "result": {
+          "text": "Teleporting to Bo",
+          "player": "2",
+          "name": "Bo"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.spectate",
+      "permission": "app.call:online.players.spectate",
+      "params": {
+        "type": "object",
+        "required": [
+          "player"
+        ],
+        "properties": {
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "player": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online player actions (online.chat 1.4, F8 > Online > Players > a player; 0.2.41). player is a session from online.players.list; never your own. Refused during a race, co-op mission, minigolf or pool game, for a player in another session, and when the server turns the action off (online.chat config). Your replication follows them (msix.players.spectate) and the event online.player.spectate {active, session, entity, name, x, y, z, heading} arrives every 0.5 s; {active = false, reason} when it ends (they left, another session, an activity, a teleport, a block, or online.players.spectate_stop). Not from a vehicle. Refused when that player blocks you.",
+      "example": {
+        "params": {
+          "player": "2"
+        },
+        "result": {
+          "text": "Spectating Bo. Backspace stops.",
+          "player": "2",
+          "name": "Bo"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.spectate_stop",
+      "permission": "app.call:online.players.spectate_stop",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online player actions (online.chat 1.4; 0.2.41): stop spectating. The event online.player.spectate {active = false, reason = \"stopped\"} follows.",
+      "example": {
+        "params": null,
+        "result": {
+          "text": "Stopped spectating"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.players.block",
+      "permission": "app.call:online.players.block",
+      "params": {
+        "type": "object",
+        "required": [
+          "player",
+          "blocked"
+        ],
+        "properties": {
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "player": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "notes": "SixM Online player actions (online.chat 1.4; 0.2.41): Block Teleports. While you block a player, the server refuses their teleports to you, their spectating of you, and their waypoints and locates of you, and ends a spectate of you. Kept with your character (by their character id, across rejoins and restarts), at most 200 players. online.players.list marks them blocked.",
+      "example": {
+        "params": {
+          "player": "2",
+          "blocked": true
+        },
+        "result": {
+          "text": "Bo can't teleport to you or spectate you now",
+          "blocked": true,
+          "player": "2"
         }
       },
       "status": "alpha UI contract"
@@ -192,10 +497,13 @@
               "notice",
               "reply"
             ]
+          },
+          "earlier": {
+            "type": "boolean"
           }
         }
       },
-      "notes": "SixM Online lobby chat: {from, text} for every message sent on the server, including your own; role when the sender is a server operator; kind notice for a server announcement (from SERVER) and reply for the answer to your own / command.",
+      "notes": "SixM Online lobby chat: {from, text} for every message sent on the server, including your own; role when the sender is a server operator; kind notice for a server announcement (from SERVER) and reply for the answer to your own / command. earlier (0.2.41): one of the last 20 lobby messages, sent once when your character starts playing, so you see what was just said.",
       "status": "alpha UI contract"
     },
     {

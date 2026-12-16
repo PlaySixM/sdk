@@ -68,7 +68,7 @@
     {
       "name": "msix.players",
       "title": "Players",
-      "summary": "Check a player's permissions, read their reported ping and operator role, send them a line of text, and read or change their health.",
+      "summary": "Check a player's permissions, read their reported ping and operator role, send them a line of text, read or change their health, and let one player spectate another.",
       "guide": "developers/commands-and-permissions.md",
       "example": "-- Only staff with the moderate permission (moderator, admin, owner) may use this.\nlocal function is_moderator(session)\n  return msix.players.allowed({session = session, permission = \"sixm.moderate\"})\nend\nif is_moderator(session) then\n  msix.players.notify({session = session, text = \"Staff tools unlocked\"})\nend"
     },

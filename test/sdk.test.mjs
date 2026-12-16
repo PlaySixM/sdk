@@ -54,6 +54,18 @@ test("0.2.40 HTTP and creator-look methods and events are catalogued and annotat
   for (const fn of ["function Server:http(", "function Server:http_flush(", "function Server:http_requests("])
     assert.ok(kit.includes(fn), fn);
 });
+test("0.2.41 spectate and the player actions are catalogued and annotated", async () => {
+  const api = await load("gameplay.json"), ui = await load("ui.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const m = api.methods.find(m=>m.name==="msix.players.spectate");
+  assert.ok(m); assert.equal(m.permission, "sixm.players.spectate"); assert.equal(m.since, "0.2.41");
+  assert.ok(lua.includes("\nfunction msix.players.spectate("));
+  for (const name of ["online.players.waypoint", "online.players.locate", "online.players.teleport", "online.players.spectate",
+                      "online.players.spectate_stop", "online.players.block"])
+    assert.ok(ui.methods.some(m=>m.name===name), name);
+  const row = ui.methods.find(m=>m.name==="online.players.list").result.properties.players.items.properties;
+  assert.ok(row.session && row.blocked);
+});
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.match(kit, /lua5\.4 sixm_test\.lua/);

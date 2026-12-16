@@ -1,6 +1,6 @@
 # SixM community SDK
 
-This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.40, the published release (launcher and server downloads). A running server or game is optional for development.
+This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.41; a 0.2.40 server lacks what "New in 0.2.41" below lists. A running server or game is optional for development.
 
 New here? The [quickstart](https://github.com/PlaySixM/docs/blob/main/developers/quickstart.md) runs your first resource on a local server in about five minutes.
 
@@ -93,6 +93,13 @@ With the annotations, VS Code completes every `msix.*` function, shows its argum
 The annotations are for the editor only. Never copy `sixm.lua` into a resource or list it in `scripts`: the server provides the real `msix` table. When you update the SDK (`git pull`), the editor picks up the new functions.
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
+
+### New in 0.2.41
+
+- **Lua:** `msix.players.spectate{session, target?}` (permission `sixm.players.spectate`): what one player's game streams follows another player of the same instance at any distance; omit `target` to end it. Returns `{entity}` or `false`.
+- **Pages:** the player actions of `online.chat` (F8 > Online > Players > a player) are UI methods: `online.players.waypoint`, `locate`, `teleport`, `spectate`, `spectate_stop` and `block` (`api/ui.json`). `online.players.list` rows carry each player's `session` and `blocked`; the `online.chat` event carries `earlier` for the recent lines a joining player is sent.
+- **Grants:** the built-in modes grant more to `online.chat` (`world.read`, `instances.read`, `vehicles.read`, `sixm.players.spectate`, `timers`, `characters.data`), `online.social` (`instances.read`) and `online.homes` (`ui.methods`, `instances.read`, `instances.manage`). A server with its own `[grants]` for them must add these. See [Upgrading to 0.2.41](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
+- **Server tools:** `sixm-server --new-resource <id> --ui` also writes `ui/<page>/api.json` and lists the page under `[client] ui` in `resource.toml`, so the page is sent to players as generated.
 
 ### New in 0.2.40
 

@@ -209,7 +209,7 @@ msix.looks = {}
 ---@class msix.online
 msix.online = {}
 
----Players: Check a player's permissions, read their reported ping and operator role, send them a line of text, and read or change their health.
+---Players: Check a player's permissions, read their reported ping and operator role, send them a line of text, read or change their health, and let one player spectate another.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/commands-and-permissions.md)
 ---@class msix.players
 msix.players = {}
@@ -984,6 +984,18 @@ function msix.players.status(args) end
 
 ---@class SixMArgs.players.status
 ---@field session string
+
+---Returns: {entity}: the target's world entity as a decimal string ("0" when cleared), or false when either player is not in the world, the target is the player itself, or the two are in different instances. While it lasts, what the player's game streams (players, vehicles) is centred on the target at any distance; the player's own character stays in scope. Moving the camera is up to the game (online.chat's player actions send it the target's position)
+---
+---Permission: `sixm.players.spectate` (request it in resource.toml; the owner grants it). Since SixM 0.2.41. Status: alpha server contract.
+---Raises: players.spectate expects {session = string, target = string?}.
+---@param args SixMArgs.players.spectate
+---@return {entity: string}|false
+function msix.players.spectate(args) end
+
+---@class SixMArgs.players.spectate
+---@field session string the player who watches
+---@field target? string the session to follow; omit it to go back to the player's own surroundings
 
 ---Returns: array of {session, player, entity, visibility_generation, x, y, z, heading, speed_mps} for active remote players in the session's replicated area of interest, or nil
 ---
