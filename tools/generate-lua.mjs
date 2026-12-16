@@ -162,7 +162,7 @@ const CLASSES = `---@class SixMEventInfo
 // Return types the catalogue describes in words.
 const RETURNS = {
   "msix.world.player_pose": "SixMPose?", "msix.world.visible_players": "SixMVisiblePlayer[]?",
-  "msix.players.status": "SixMPlayerStatus?", "msix.players.allowed": "boolean",
+  "msix.players.status": "SixMPlayerStatus?", "msix.players.allowed": "boolean", "msix.players.spectate": "{entity: string}|false",
   "msix.http.result": "SixMHttpResponse?", "msix.http.poll": "SixMHttpResponse[]",
   "msix.ui.call": "SixMUiCall", "msix.ui.error": "table", "msix.ui.emit": "integer", "msix.ui.send": "boolean",
   "msix.store.get": "any", "msix.store.keys": "SixMStoreKeys",

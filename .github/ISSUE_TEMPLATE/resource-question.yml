@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: SixM server version
-      placeholder: "0.2.40"
+      placeholder: "0.2.41"
     validations:
       required: true
   - type: textarea

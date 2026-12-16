@@ -560,6 +560,20 @@
       "status": "alpha server contract"
     },
     {
+      "name": "msix.players.spectate",
+      "permission": "sixm.players.spectate",
+      "input": {
+        "session": "string (the player who watches)",
+        "target": "string? (the session to follow; omit it to go back to the player's own surroundings)"
+      },
+      "returns": "{entity}: the target's world entity as a decimal string (\"0\" when cleared), or false when either player is not in the world, the target is the player itself, or the two are in different instances. While it lasts, what the player's game streams (players, vehicles) is centred on the target at any distance; the player's own character stays in scope. Moving the camera is up to the game (online.chat's player actions send it the target's position)",
+      "status": "alpha server contract",
+      "since": "0.2.41",
+      "errors": [
+        "players.spectate expects {session = string, target = string?}"
+      ]
+    },
+    {
       "name": "msix.world.visible_players",
       "permission": "world.read",
       "input": {
