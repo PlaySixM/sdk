@@ -13,6 +13,7 @@ Copilot, Codex) read this file before they work.
 | `api/events.json`, `api/ui.json`, `api/operators.json` | Server events, UI page methods and events, operator roles |
 | `lua/sixm.lua` | Generated from `api/*.json` by `tools/generate-lua.mjs`. Never edit it by hand |
 | `lua/sixm_test.lua`, `lua/sixm_test_meta.lua` | The offline test kit and its editor annotations |
+| `lua/sixm_online.lua` | Hand-written annotations for the SixM Online resources' exports. Keep it in step with the server's online resources |
 | `template/` | The resource project template (`tools/new-project.*`, `tools/new-resource.*`) |
 | `editor/.luarc.json` | Example VS Code settings |
 

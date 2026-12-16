@@ -1,0 +1,111 @@
+---@meta
+-- Editor annotations (LuaLS / EmmyLua) for the exports of the SixM Online resources, written by hand.
+-- The resources ship with the server (presets/freeroam/resources in a server package); call them with
+-- msix.resources.call(<resource id>, <export>, ...) from a resource that lists the resource under
+-- [dependencies]. Exports marked "type resources only" answer only resources listed in that resource's
+-- type_resources (online.activities, online.missions). Guide: https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md
+-- Matches SixM 0.2.42.
+
+---An activity a type resource registers (online.activities "register_type").
+---@class SixMOnline.ActivityType
+---@field id string 1-32 of a-z 0-9 _ .
+---@field description? string Up to 200 characters
+---@field mode? string Your own mode label (online.races uses "foot" and "vehicle")
+---@field min_players? integer Default 1
+---@field max_players? integer Default 8, at most 32
+---@field requirements? table
+---@field lobby_ms? integer Default 30000
+---@field countdown_s? integer Default 3
+---@field direct_join? boolean Default true: players join from the activity list without an invitation
+---@field keep_seat_on_suspend? boolean A dropped connection keeps its seat while the activity runs
+
+---Options of one instance (online.activities "create").
+---@class SixMOnline.ActivityOptions
+---@field key? string Ledger and cooldown key, up to 48 characters (default the type id)
+---@field name? string Shown to players, up to 64 characters
+---@field scope? string Session scope: only players in it may join
+---@field mode? string
+---@field invite_only? boolean
+---@field max_players? integer At most the type's max_players
+---@field min_players? integer
+---@field lobby_ms? integer
+---@field countdown_s? integer At most 10
+---@field rewards? table Cash and RP by finishing position
+---@field data? any Kept with the instance for the type resource
+---@field start_when_full? boolean Default true
+
+---What a participant achieved (online.activities "finish").
+---@class SixMOnline.FinishInfo
+---@field time_ms? integer
+---@field place? integer A shared or decided place, 1-based
+---@field cash? integer Instead of the rewards table: clamped by the server's limits
+---@field rp? integer
+
+---@class SixMOnline.FinishResult
+---@field position integer
+---@field cash integer Paid now (0 when duplicate)
+---@field rp integer
+---@field duplicate boolean The instance and character were already in the ledger: nothing paid again
+---@field awarded_cash? integer With duplicate: what was paid the first time
+---@field awarded_rp? integer
+
+---@class SixMOnline.ActivityInstance
+---@field instance_id string
+---@field type string
+---@field key string
+---@field name string
+---@field mode? string
+---@field state "open"|"lobby"|"countdown"|"active"|"completed"|"cancelled"
+---@field players integer
+---@field max_players integer
+---@field min_players integer
+---@field invite_only boolean
+---@field direct_join boolean
+---@field starts_in_ms integer
+---@field participants? table "instance" only: the participants by character id
+
+---Exports of online.activities: msix.resources.call("online.activities", "<name>", ...).
+---All of them answer type resources only (`type_resources` in its config).
+---@class SixMOnline.activities
+---@field register_type fun(def: SixMOnline.ActivityType): true Raises conflict when the id is taken (wrap it in pcall for hot reload)
+---@field create fun(type_id: string, opts?: SixMOnline.ActivityOptions): string The instance id
+---@field invite fun(instance_id: string, session: string): true
+---@field join fun(instance_id: string, session: string): any
+---@field leave fun(session: string, reason?: string): any
+---@field finish fun(instance_id: string, character_id: string, info?: SixMOnline.FinishInfo): SixMOnline.FinishResult Pays through the ledger once per instance and character
+---@field start fun(instance_id: string): true Starts the countdown of a lobby early (your own ready step)
+---@field complete fun(instance_id: string, reason: "finished"|"cancelled"): table
+---@field instance fun(instance_id: string): SixMOnline.ActivityInstance
+---@field activity_of fun(character_id: string): string? 0.2.42: the instance id of the activity the character is in, or nil. Ask before you offer your own activity: online.pool's auto-start never pairs a player who is in a race or mission
+---@field list fun(): SixMOnline.ActivityInstance[]
+
+---Exports of online.missions (type resources only for stage_done and fail).
+---@class SixMOnline.missions
+---@field stage_done fun(run_id: string, stage?: integer): true Ends the current custom stage
+---@field fail fun(run_id: string, reason?: string): true
+---@field runs fun(): {run_id: string, mission: string, state: string, players: integer, stage: integer}[]
+
+---A pool table (online.pool "tables").
+---@class SixMOnline.PoolTable
+---@field id string
+---@field name string
+---@field x number
+---@field y number
+---@field z number
+---@field model string
+---@field source string "config" or "found"
+---@field confirmed boolean
+---@field found_by? string
+
+---Exports of online.pool (read-only, any dependent resource).
+---@class SixMOnline.pool
+---@field tables fun(): SixMOnline.PoolTable[]
+---@field matches fun(): {match: string, table: string, state: string, shots: integer, players: string[]}[]
+
+---Exports of online.homes (read-only).
+---@class SixMOnline.homes
+---@field home_of fun(character_id: string): {id: string, name: string, x: number, y: number, z: number, heading: number, parking?: table, spawn: boolean, inside: boolean}? nil without a home
+
+---Exports of online.creator (read-only).
+---@class SixMOnline.creator
+---@field look_of fun(character_id: string): table? The character's look (model, body, outfit, shape, pieces, ink), nil without one
