@@ -66,6 +66,24 @@ test("0.2.41 spectate and the player actions are catalogued and annotated", asyn
   const row = ui.methods.find(m=>m.name==="online.players.list").result.properties.players.items.properties;
   assert.ok(row.session && row.blocked);
 });
+test("0.2.41.7 spawn_driven bound and the catalogue's air metadata are catalogued and annotated", async () => {
+  const api = await load("gameplay.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const m = api.methods.find(m=>m.name==="msix.vehicles.spawn_driven");
+  assert.ok(m && m.input.bound && m.input.bound.startsWith("boolean?"));
+  assert.ok(lua.includes("---@field bound? boolean"));
+  assert.match(api.methods.find(m=>m.name==="msix.vehicles.models").returns, /metadata\.air = true/);
+});
+test("0.2.42 SixM Online exports are annotated, activity_of included", async () => {
+  const lua = (await readFile(new URL("../lua/sixm_online.lua", import.meta.url), "utf8")).replace(/\r\n/g, "\n");
+  assert.ok(lua.startsWith("---@meta\n"), "annotations only: never loaded by a server");
+  for (const cls of ["SixMOnline.activities", "SixMOnline.missions", "SixMOnline.pool", "SixMOnline.homes", "SixMOnline.creator"])
+    assert.ok(lua.includes(`---@class ${cls}\n`), cls);
+  for (const fn of ["register_type", "create", "finish", "start", "complete", "instance", "activity_of", "list"])
+    assert.match(lua, new RegExp(`---@field ${fn} fun\\(`), fn);
+  assert.match(lua, /---@field activity_of fun\(character_id: string\): string\? 0\.2\.42/);
+  assert.ok(!/^\s*(local|function|msix\.)/m.test(lua), "no code, only annotations");
+});
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.match(kit, /lua5\.4 sixm_test\.lua/);
