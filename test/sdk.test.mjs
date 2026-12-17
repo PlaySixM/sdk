@@ -84,6 +84,27 @@ test("0.2.42 SixM Online exports are annotated, activity_of included", async () 
   assert.match(lua, /---@field activity_of fun\(character_id: string\): string\? 0\.2\.42/);
   assert.ok(!/^\s*(local|function|msix\.)/m.test(lua), "no code, only annotations");
 });
+test("0.2.43 menu policy, game wallet, wanted level and shared NPCs are catalogued and annotated", async () => {
+  const api = await load("gameplay.json"), events = await load("events.json"), ui = await load("ui.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const expected = {"msix.players.game_wallet": "sixm.players.wallet", "msix.menu.get_policy": "sixm.menu.read",
+                    "msix.menu.set_policy": "sixm.menu.manage", "msix.combat.raise_wanted": "sixm.wanted",
+                    "msix.npcs.sites": "sixm.npcs", "msix.npcs.list": "sixm.npcs", "msix.npcs.set_state": "sixm.npcs",
+                    "msix.npcs.spawn": "sixm.npcs", "msix.npcs.remove": "sixm.npcs"};
+  for (const [name, permission] of Object.entries(expected)) {
+    const m = api.methods.find(x=>x.name===name);
+    assert.ok(m, name); assert.equal(m.permission, permission, name); assert.equal(m.since, "0.2.43", name);
+    assert.ok(lua.includes(`\nfunction ${name}(`), name);
+  }
+  for (const name of ["msix.npcs.sites", "msix.npcs.list", "msix.npcs.set_state", "msix.npcs.spawn", "msix.npcs.remove"])
+    assert.match(api.methods.find(x=>x.name===name).status, /^experimental/, name + " is experimental until played in game");
+  assert.ok(lua.includes("\nfunction msix.menu.set_policy(session, policy) end"));
+  for (const e of ["sixm.menu.blocked", "sixm.wallet.rise"]) assert.ok(events.events.some(x=>x.name===e), e);
+  for (const m of ["online.freeroam.pvp_protection", "online.races.list", "online.races.join", "online.races.leave", "online.races.route"])
+    assert.ok(ui.methods.some(x=>x.name===m), m);
+  const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  for (const fn of ["menu", "menu_policy", "menu_set"]) assert.match(kit, new RegExp(`^function Server:${fn}\\(`, "m"), fn);
+});
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.match(kit, /lua5\.4 sixm_test\.lua/);

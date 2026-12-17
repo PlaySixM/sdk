@@ -466,6 +466,412 @@
         }
       },
       "status": "alpha UI contract"
+    },
+    {
+      "name": "online.freeroam.pvp_protection",
+      "permission": "app.call:online.freeroam.pvp_protection",
+      "params": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "text",
+          "enabled"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "notes": "PvP protection (0.2.43, F8 > Online > PvP Protection): while on, the player takes no damage from other players and deals none; the world's damage is unchanged. Served by the server ([combat] pvp_protection). Refused (code refused) while wanted, within [combat] pvp_protection_combat_s of a fight between players, within pvp_protection_cooldown_s of the last change, or when the menu policy blocks the pvp_protection feature; switching off is never refused for being wanted or fighting. The player's game gets player.pvp_protection {enabled, available, why?}.",
+      "example": {
+        "params": {
+          "enabled": true
+        },
+        "result": {
+          "text": "PvP protection on: other players can't hurt you, and you can't hurt them",
+          "enabled": true
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.races.list",
+      "permission": "app.call:online.races.list",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "races",
+          "text"
+        ],
+        "properties": {
+          "races": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "players": {
+                  "type": "integer"
+                },
+                "min_players": {
+                  "type": "integer"
+                },
+                "max_players": {
+                  "type": "integer"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "distance_m": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online races (online.races, 0.2.43): F8 > Online > Races. The server runs the player command race with the connection's own session; every answer is the list of races (players joined / needed, distance to the start from the server's position, state Open, Waiting, Racing or Joined).",
+      "example": {
+        "params": null,
+        "result": {
+          "races": [
+            {
+              "id": "marina-loop",
+              "name": "Marina Loop",
+              "mode": "vehicle",
+              "players": 1,
+              "min_players": 2,
+              "max_players": 8,
+              "length_m": 2400,
+              "state": "Waiting",
+              "joined": false,
+              "distance_m": 310
+            }
+          ],
+          "text": ""
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.races.join",
+      "permission": "app.call:online.races.join",
+      "params": {
+        "type": "object",
+        "required": [
+          "race_id"
+        ],
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "races",
+          "text"
+        ],
+        "properties": {
+          "races": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "players": {
+                  "type": "integer"
+                },
+                "min_players": {
+                  "type": "integer"
+                },
+                "max_players": {
+                  "type": "integer"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "distance_m": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online races (online.races, 0.2.43): F8 > Online > Races. The server runs the player command race with the connection's own session; every answer is the list of races (players joined / needed, distance to the start from the server's position, state Open, Waiting, Racing or Joined). Join Race: the same as /race join <id>.",
+      "example": {
+        "params": {
+          "race_id": "marina-loop"
+        },
+        "result": {
+          "races": [],
+          "current": {
+            "id": "marina-loop",
+            "name": "Marina Loop",
+            "state": "Waiting"
+          },
+          "text": "Joined Marina Loop: waiting for players (1/2)"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.races.leave",
+      "permission": "app.call:online.races.leave",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "races",
+          "text"
+        ],
+        "properties": {
+          "races": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "players": {
+                  "type": "integer"
+                },
+                "min_players": {
+                  "type": "integer"
+                },
+                "max_players": {
+                  "type": "integer"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "distance_m": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online races (online.races, 0.2.43): F8 > Online > Races. The server runs the player command race with the connection's own session; every answer is the list of races (players joined / needed, distance to the start from the server's position, state Open, Waiting, Racing or Joined). Leave Race: works in every state.",
+      "example": {
+        "params": null,
+        "result": {
+          "races": [],
+          "text": "You left Marina Loop"
+        }
+      },
+      "status": "alpha UI contract"
+    },
+    {
+      "name": "online.races.route",
+      "permission": "app.call:online.races.route",
+      "params": {
+        "type": "object",
+        "required": [
+          "race_id"
+        ],
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "races",
+          "text"
+        ],
+        "properties": {
+          "races": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "players": {
+                  "type": "integer"
+                },
+                "min_players": {
+                  "type": "integer"
+                },
+                "max_players": {
+                  "type": "integer"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "distance_m": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "notes": "SixM Online races (online.races, 0.2.43): F8 > Online > Races. The server runs the player command race with the connection's own session; every answer is the list of races (players joined / needed, distance to the start from the server's position, state Open, Waiting, Racing or Joined). Set Waypoint to Start: the game sets its waypoint at the race's start, at any distance.",
+      "example": {
+        "params": {
+          "race_id": "marina-loop"
+        },
+        "result": {
+          "races": [],
+          "text": "Waypoint set to Marina Loop"
+        }
+      },
+      "status": "alpha UI contract"
     }
   ],
   "events": [

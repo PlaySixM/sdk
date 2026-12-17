@@ -78,6 +78,11 @@
 ---@field instance fun(instance_id: string): SixMOnline.ActivityInstance
 ---@field activity_of fun(character_id: string): string? 0.2.42: the instance id of the activity the character is in, or nil. Ask before you offer your own activity: online.pool's auto-start never pairs a player who is in a race or mission
 ---@field list fun(): SixMOnline.ActivityInstance[]
+---@field stake fun(token: string, instance_id: string, character_id: string, amount: integer): table 0.2.43, `stake_resources` only: takes a player's own cash into the instance's escrow (cents, at most `max_stake`); `token` is what register_type returned for the instance's type
+---@field settle_pot fun(token: string, instance_id: string, winner: string, fee_percent?: number): table 0.2.43, `stake_resources` only: pays the instance's stakes less the fee to the winner, once (a crash pays at the winner's next login)
+---@field settle_split fun(token: string, instance_id: string, payer: string, payee: string, amount: integer, fee_percent?: number): table 0.2.43, `stake_resources` only: pays part of one player's stake to someone who staked nothing and gives the rest back (taxi rides)
+---@field refund fun(token: string, instance_id: string, character_id: string): table 0.2.43, `stake_resources` only: gives a stake back
+---@field forfeit_stake fun(token: string, instance_id: string, character_id: string): table 0.2.43, `stake_resources` only: keeps a stake (a sink)
 
 ---Exports of online.missions (type resources only for stage_done and fail).
 ---@class SixMOnline.missions
@@ -102,9 +107,19 @@
 ---@field tables fun(): SixMOnline.PoolTable[]
 ---@field matches fun(): {match: string, table: string, state: string, shots: integer, players: string[]}[]
 
----Exports of online.homes (read-only).
+---Exports of online.homes. home_of answers any dependent resource; the 0.2.43 ownership exports answer only the
+---resources its config allows (`property_resources`, `furniture_resources`): online.property and online.furniture by default.
 ---@class SixMOnline.homes
 ---@field home_of fun(character_id: string): {id: string, name: string, x: number, y: number, z: number, heading: number, parking?: table, spawn: boolean, inside: boolean}? nil without a home
+---@field catalogue fun(): {id: string, name: string, area: string, tier: string, price: integer, offered: boolean, enterable: boolean, interior: string?, x: number, y: number, z: number, heading: number, garage: table?, parking: table?}[] 0.2.43, `property_resources` only: every apartment, prices in whole dollars
+---@field holdings fun(character_id: string): {current: string?, owned: {id: string, paid: integer, at: integer, kept: boolean}[], spawn_at_home: boolean, spawn_inside: boolean, inside: string?, guests: integer} 0.2.43, `property_resources` only
+---@field grant fun(character_id: string, home_id: string, paid: integer): {granted: boolean?, already: boolean?} 0.2.43, `property_resources` only: the character owns it now (call after taking the price). Moves no money
+---@field revoke fun(character_id: string, home_id: string): {paid: integer, kept: boolean, moved_to: string?} 0.2.43, `property_resources` only: refused while the character is inside. Moves no money
+---@field pin fun(character_id: string, home_id: string): string 0.2.43, `property_resources` only: makes an owned or free apartment the character's home
+---@field route fun(character_id: string, home_id: string): string 0.2.43, `property_resources` only: a GPS route to its street door
+---@field settings fun(character_id: string, settings: {spawn_at_home: boolean?, spawn_inside: boolean?}): table 0.2.43, `property_resources` only
+---@field room_of fun(character_id: string): {home: string, name: string, owner: string, own: boolean, session: string, interior: string, inside: table, radius: number, below: number, above: number}? 0.2.43, `furniture_resources` only: the apartment the character is inside now
+---@field enter_from_garage fun(character_id: string): string 0.2.43, `property_resources` only: takes the owner inside from the garage point
 
 ---Exports of online.creator (read-only).
 ---@class SixMOnline.creator

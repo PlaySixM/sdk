@@ -133,6 +133,50 @@
 ---@field items SixMItem[]
 ---@field replayed boolean
 
+---@class SixMGameWallet
+---@field cash integer? The game's pocket cash in whole dollars, as the player's game reported it
+---@field bank integer? The game's bank app balance in whole dollars
+---@field observed_ms integer When the game reported it (Unix ms)
+---@field mode string [economy] game_wallet: "read", "mirror" or "sync"
+---@field cap integer [economy] game_wallet_cap
+---@field mirror table The mirror's state
+
+---@class SixMMenuPolicy
+---@field session string
+---@field enabled boolean Whether F8 opens for this player
+---@field mode "everyone"|"roles"|"off" [menu] mode
+---@field features table<string, boolean> teleport, vehicle_spawn, vehicle_tools, god_mode, never_wanted, weapons, noclip, freecam, sandbox, visuals, player_list, spectate, appearance, pvp_protection
+---@field roles string[] The roles the player holds for the menu's rules
+---@field overridden boolean A resource's set_policy applies
+
+---@class SixMMenuPolicyChange
+---@field enabled boolean? Open or close F8 for this player
+---@field roles string[]? Roles held for the [menu] rules (1-32 of a-z 0-9 _ -)
+---@field features table<string, boolean>? Single features on or off
+
+---@class SixMNpcSite
+---@field name string
+---@field instance string
+---@field x number
+---@field y number
+---@field z number
+---@field radius number
+---@field active boolean A player is within its radius: its NPCs exist
+---@field npcs integer[] Entity ids of its NPCs
+
+---@class SixMNpc
+---@field entity integer The id every player's game knows
+---@field site string
+---@field model string 16 hex digits
+---@field outfit integer
+---@field behaviour string stand, guard, wander, scenario
+---@field state "normal"|"hands_up"|"cower"|"flee"|"dead"
+---@field x number
+---@field y number
+---@field z number
+---@field heading number Degrees, clockwise from +Y
+---@field owner string The session whose game runs it ("0": nobody yet)
+
 ---@class SixMProperty
 ---@field property_id string
 ---@field kind string
@@ -158,6 +202,11 @@ msix = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/roleplay.md)
 ---@class msix.characters
 msix.characters = {}
+
+---Combat: Raise a player's wanted level as a shared level, for example when your resource decides a crime happened (a robbery alarm). The server's combat events (sixm.combat.hit, sixm.wanted.changed) tell you what players did.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
+---@class msix.combat
+msix.combat = {}
 
 ---Commands: Register a command the console runs with script <name>, and players run as /<name> once the owner allows it in gameplay.toml [player_commands].
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/commands-and-permissions.md)
@@ -203,6 +252,16 @@ msix.log = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
 ---@class msix.looks
 msix.looks = {}
+
+---The F8 menu's policy: Read what the SixM Menu (F8) offers a player on this server and change it for one player: open or closed, extra roles, single features on or off. The server also refuses the actions of a blocked feature it serves itself.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/menu-policy.md)
+---@class msix.menu
+msix.menu = {}
+
+---Shared NPCs (experimental): The NPCs of [[population.sites]] places (bank tellers and guards, soldiers at a base) that every player sees the same: list them, set a state every game applies (hands up, cower, flee), add and remove extra NPCs while a site is active. Needs [population] enabled = true; not yet played in game.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/shared-world.md)
+---@class msix.npcs
+msix.npcs = {}
 
 ---SixM Online: The realm a server declares (official or community), the installed resources and their permissions for a policy check, and where a character enters the world (a home).
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
@@ -1985,3 +2044,100 @@ function msix.online.clear_spawn(args) end
 
 ---@class SixMArgs.online.clear_spawn
 ---@field character_id string
+
+---Returns: {cash, bank, observed_ms, mode, cap, mirror}: the game's own pocket cash and its bank app balance in whole dollars as the player's game last reported them, with when (Unix ms), the server's [economy] game_wallet mode and cap and the mirror's state; nil without a report, for a player not playing, or with game_wallet = "off" (and game_bank off). Advisory: the player's game reports it, so never pay out from it
+---
+---Permission: `sixm.players.wallet` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: alpha server contract.
+---Raises: players.game_wallet(session).
+---@param session string the player's session; a table {session = ...} works too
+---@return SixMGameWallet?
+function msix.players.game_wallet(session) end
+
+---Returns: {session, enabled, mode, features = {teleport = true, ...}, roles = {...}, overridden}: the F8 menu (SixM Menu) as this player gets it on this server ([menu] in gameplay.toml, the player's roles, a resource's set_policy); nil when the session is not playing
+---
+---Permission: `sixm.menu.read` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: alpha server contract.
+---Raises: menu.get_policy(session).
+---@param session string a table {session = ...} works too
+---@return SixMMenuPolicy?
+function msix.menu.get_policy(session) end
+
+---Returns: the new policy (get_policy's shape). The player's game is told at once. It lasts until it is cleared or the player leaves (a reconnect keeps it). Features: teleport, vehicle_spawn, vehicle_tools, god_mode, never_wanted, weapons, noclip, freecam, sandbox, visuals, player_list, spectate, appearance, pvp_protection
+---
+---Permission: `sixm.menu.manage` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: alpha server contract.
+---Raises: not-found: the session is not playing; menu.set_policy: unknown key, unknown feature, a role that is not 1-32 of a-z 0-9 _ -, or a value that is not true or false.
+---@param session string
+---@param policy? SixMMenuPolicyChange {enabled = boolean?, roles = {role, ...}?, features = {name = boolean}?}; nil clears this resource's word and the configuration applies again
+---@return SixMMenuPolicy
+function msix.menu.set_policy(session, policy) end
+
+---Returns: true when the player has at least that wanted level now (a shared level: the game raises its stars and, with [population.police], the server's police come); false when [combat] is off or the player is not playing. Never lowers a level; it is lost like any shared level (sixm.wanted.changed level 0, reason escaped) and never spreads to passengers
+---
+---Permission: `sixm.wanted` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: alpha server contract.
+---Raises: combat.raise_wanted expects {session = string, level = 1-5, label = string (at most 48 bytes)?}.
+---@param args SixMArgs.combat.raise_wanted
+---@return boolean
+function msix.combat.raise_wanted(args) end
+
+---@class SixMArgs.combat.raise_wanted
+---@field session string
+---@field level integer 1-5
+---@field label? string at most 48 bytes; the game shows "Wanted: you are with <label>"
+
+---Returns: array of {name, instance, x, y, z, radius, active, npcs}: every [[population.sites]] place of gameplay.toml, whether a player is within its radius now (its NPCs exist only then) and the entity ids of its NPCs
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false).
+---@return SixMNpcSite[]
+function msix.npcs.sites() end
+
+---Returns: array of {entity, site, model, outfit, behaviour, state, x, y, z, heading, owner}: the NPCs of one site or of every site. entity is the id every player's game knows; model is 16 hex digits; state is normal, hands_up, cower, flee or dead; owner is the session whose game runs the NPC ("0": nobody yet)
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false).
+---@param args? SixMArgs.npcs.list
+---@return SixMNpc[]
+function msix.npcs.list(args) end
+
+---@class SixMArgs.npcs.list
+---@field site? string a [[population.sites]] name; omitted: every site NPC
+
+---Returns: true; every game that shows the NPC applies the state (sent with the NPC to players who see it later)
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false); npcs.set_state({entity = id, state = ...}); npcs.set_state: state is normal, hands_up, cower, flee or dead; npcs.set_state: no such NPC.
+---@param args SixMArgs.npcs.set_state
+---@return boolean
+function msix.npcs.set_state(args) end
+
+---@class SixMArgs.npcs.set_state
+---@field entity integer an entity id from npcs.list or npcs.sites; police officers too
+---@field state "normal"|"hands_up"|"cower"|"flee"|"dead" string: normal, hands_up, cower, flee or dead
+
+---Returns: integer: the new NPC's entity id, the same for every player. It goes when the site deactivates (no player within its radius for despawn_after_s), or with npcs.remove
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false); npcs.spawn: finite x, y, z are required; npcs.spawn: model is 16 hex digits or a creator model name; npcs.spawn: no such site; npcs.spawn: the site is not active (no player within its radius); npcs.spawn: outside the site; npcs.spawn: the site is full; npcs.spawn: behaviour is stand, guard, wander, wander:<m> or scenario:<hash>.
+---@param args SixMArgs.npcs.spawn
+---@return integer
+function msix.npcs.spawn(args) end
+
+---@class SixMArgs.npcs.spawn
+---@field site string a [[population.sites]] name; the site must be active: a player within its radius
+---@field model string 16 hex digits, or a creator model name such as s_m_x_aa_securityguardbank_00
+---@field outfit? integer 0-4095; default: a random outfit of the model
+---@field x number
+---@field y number
+---@field z number
+---@field heading? number degrees, clockwise from +Y
+---@field behaviour? string stand (default), guard, wander, wander:<m> or scenario:<hash>
+
+---Returns: true when it was a site NPC and is gone now (a fixed NPC of the site comes back when the site activates again); false otherwise
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false); npcs.remove({entity = id}).
+---@param args SixMArgs.npcs.remove
+---@return boolean
+function msix.npcs.remove(args) end
+
+---@class SixMArgs.npcs.remove
+---@field entity integer

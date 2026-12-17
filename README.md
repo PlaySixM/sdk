@@ -1,18 +1,22 @@
 # SixM community SDK
 
-This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.42; a 0.2.41 server lacks what "New in 0.2.42" and "New in 0.2.41.7" below list (0.2.42 includes the 0.2.41 hotfixes), and a 0.2.40 server what "New in 0.2.41" lists. A running server or game is optional for development.
+This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.43; a 0.2.42 server lacks what "New in 0.2.43" below lists, a 0.2.41 server also what "New in 0.2.42" and "New in 0.2.41.7" list (0.2.42 includes the 0.2.41 hotfixes), and a 0.2.40 server what "New in 0.2.41" lists. A running server or game is optional for development.
 
 New here? The [quickstart](https://github.com/PlaySixM/docs/blob/main/developers/quickstart.md) runs your first resource on a local server in about five minutes.
+
+Building a whole server framework (your own ESX- or QBCore-style base)? The [Frameworks](https://github.com/PlaySixM/docs/blob/main/developers/frameworks.md) guide maps the FiveM concepts to SixM, and the [resource template](https://github.com/PlaySixM/resource-template) has a tested framework skeleton (`acme.core` and a resource built on it).
+
+The catalogue is the machine-readable form of the [Lua API specification](https://github.com/PlaySixM/docs/blob/main/developers/lua-api-spec.md): the resource contract and the compatibility policy.
 
 Run `node --test test/*.test.mjs` with Node.js 20 or newer. The [developer guides](https://github.com/PlaySixM/docs/blob/main/developers/README.md) explain how to write, test and share a resource.
 
 | File | Describes |
 |---|---|
 | `api/core.json` | The core Lua functions every resource has: events, timers, commands, exports, files, logging, time |
-| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, outbound HTTP, pages, creator looks, SixM Online, characters, economy, inventory, shops and property, with arguments, result shapes, required permissions and errors |
+| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, outbound HTTP, pages, creator looks, SixM Online, the F8 menu's policy, combat, shared NPCs, characters, economy, inventory, shops and property, with arguments, result shapes, required permissions and errors |
 | `api/namespaces.json` | One entry per `msix.*` namespace: a summary, its guide and an example |
-| `api/events.json` | Server session, gameplay, HTTP and combat events |
-| `api/ui.json` | Methods and events available to in-game UI pages: lobby chat, the player list and the HUD wallet |
+| `api/events.json` | Server session, gameplay, HTTP, combat, menu and wallet events |
+| `api/ui.json` | Methods and events available to in-game UI pages: lobby chat, the player list, the HUD wallet, PvP protection and the races list |
 | `api/operators.json` | Server operator roles, their permissions and the commands that manage them |
 | `lua/sixm.lua` | Editor annotations (LuaLS / EmmyLua) for the whole `msix.*` API, generated from `api/*.json` by `tools/generate-lua.mjs` |
 | `lua/sixm_test_meta.lua` | Editor annotations for a resource's `test.lua`: `test`, `test.eq` and the fake server `s` |
@@ -94,6 +98,16 @@ With the annotations, VS Code completes every `msix.*` function, shows its argum
 The annotations are for the editor only. Never copy `sixm.lua` into a resource or list it in `scripts`: the server provides the real `msix` table. When you update the SDK (`git pull`), the editor picks up the new functions.
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
+
+### New in 0.2.43
+
+- **Lua:** `msix.menu.get_policy(session)` and `msix.menu.set_policy(session, policy | nil)` (permissions `sixm.menu.read`, `sixm.menu.manage`): the F8 menu (SixM Menu) for one player, open or closed, extra roles, single features on or off, on top of the server's `gameplay.toml [menu]`. `msix.players.game_wallet(session)` (permission `sixm.players.wallet`): the game's own pocket cash and bank app balance as the player's game reports them, with `[economy] game_wallet` (advisory: never pay out from it). `msix.combat.raise_wanted{session, level, label?}` (permission `sixm.wanted`): a shared wanted level a resource gives, for example a robbery alarm.
+- **Lua, experimental:** `msix.npcs.sites`, `list`, `set_state`, `spawn` and `remove` (permission `sixm.npcs`): the NPCs of `[[population.sites]]` places (bank staff, guards, soldiers) that every player sees the same. They need `[population] enabled = true` and have not been played in game yet; on a server without it every call raises `population is off`. Guide: [Shared world](https://github.com/PlaySixM/docs/blob/main/developers/shared-world.md).
+- **Events:** `sixm.menu.blocked {session, character_id?, feature, method, source}` when a player tries a blocked menu feature; `sixm.wallet.rise {session, character_id, rise, outcome}` for a game-wallet rise the NPC-loot rules did not credit.
+- **Pages:** `online.freeroam.pvp_protection {enabled}` (F8 > Online > PvP Protection) and `online.races.list`, `join {race_id}`, `leave`, `route {race_id}` (F8 > Online > Races) in `api/ui.json`.
+- **SixM Online exports:** `online.activities` 1.4 escrow (`stake`, `settle_pot`, `settle_split`, `refund`, `forfeit_stake`, for `stake_resources` only) and the `online.homes` ownership exports (`catalogue`, `holdings`, `grant`, `revoke`, `pin`, `route`, `settings`, `room_of`, `enter_from_garage`, for `property_resources` / `furniture_resources` only) are annotated in `lua/sixm_online.lua`.
+- **Test kit:** `s:menu{...}` sets the server's `[menu]` table, `s:player{roles = {...}, game_wallet = {...}}` gives a player roles and a game wallet, `s:menu_policy(session)` and `s:menu_set(session, t)` call `msix.menu.*` as the resource would; what `set_policy` sent the game is in `s:messages({kind = "player.menu"})`. `msix.npcs.*` and `msix.combat.raise_wanted` are not emulated: stub them with `s:stub("npcs.list", fn, "sixm.npcs")`.
+- **Upgrading:** [Upgrading to 0.2.43](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md) lists the new configuration (`[population]`, `[economy] game_wallet = "sync"`, `[menu]`, `[combat] pvp_protection`, `[weapons]`), grants and the changed race joining.
 
 ### New in 0.2.42
 

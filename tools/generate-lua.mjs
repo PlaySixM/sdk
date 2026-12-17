@@ -144,6 +144,50 @@ const CLASSES = `---@class SixMEventInfo
 ---@field items SixMItem[]
 ---@field replayed boolean
 
+---@class SixMGameWallet
+---@field cash integer? The game's pocket cash in whole dollars, as the player's game reported it
+---@field bank integer? The game's bank app balance in whole dollars
+---@field observed_ms integer When the game reported it (Unix ms)
+---@field mode string [economy] game_wallet: "read", "mirror" or "sync"
+---@field cap integer [economy] game_wallet_cap
+---@field mirror table The mirror's state
+
+---@class SixMMenuPolicy
+---@field session string
+---@field enabled boolean Whether F8 opens for this player
+---@field mode "everyone"|"roles"|"off" [menu] mode
+---@field features table<string, boolean> teleport, vehicle_spawn, vehicle_tools, god_mode, never_wanted, weapons, noclip, freecam, sandbox, visuals, player_list, spectate, appearance, pvp_protection
+---@field roles string[] The roles the player holds for the menu's rules
+---@field overridden boolean A resource's set_policy applies
+
+---@class SixMMenuPolicyChange
+---@field enabled boolean? Open or close F8 for this player
+---@field roles string[]? Roles held for the [menu] rules (1-32 of a-z 0-9 _ -)
+---@field features table<string, boolean>? Single features on or off
+
+---@class SixMNpcSite
+---@field name string
+---@field instance string
+---@field x number
+---@field y number
+---@field z number
+---@field radius number
+---@field active boolean A player is within its radius: its NPCs exist
+---@field npcs integer[] Entity ids of its NPCs
+
+---@class SixMNpc
+---@field entity integer The id every player's game knows
+---@field site string
+---@field model string 16 hex digits
+---@field outfit integer
+---@field behaviour string stand, guard, wander, scenario
+---@field state "normal"|"hands_up"|"cower"|"flee"|"dead"
+---@field x number
+---@field y number
+---@field z number
+---@field heading number Degrees, clockwise from +Y
+---@field owner string The session whose game runs it ("0": nobody yet)
+
 ---@class SixMProperty
 ---@field property_id string
 ---@field kind string
@@ -178,13 +222,18 @@ const RETURNS = {
   "msix.property.get": "SixMProperty", "msix.property.list": "SixMProperty[]", "msix.property.of_character": "SixMProperty[]",
   "msix.vehicles.spawn_driven": "{vehicle_id: string, generation: string}",
   "msix.vehicles.model_key": "string", "msix.vehicles.seat_of": "table?",
+  "msix.players.game_wallet": "SixMGameWallet?", "msix.menu.get_policy": "SixMMenuPolicy?", "msix.menu.set_policy": "SixMMenuPolicy",
+  "msix.combat.raise_wanted": "boolean", "msix.npcs.sites": "SixMNpcSite[]", "msix.npcs.list": "SixMNpc[]", "msix.npcs.spawn": "integer",
+  "msix.npcs.set_state": "boolean", "msix.npcs.remove": "boolean",
 };
 for (const n of ["transfer", "deposit", "withdraw", "grant", "take"]) RETURNS[`msix.economy.${n}`] = "SixMTransfer";
 for (const n of ["purchase", "sell", "rent"]) RETURNS[`msix.property.${n}`] = "SixMTransfer";
 // Argument types the catalogue describes in words.
 const ARGS = {"msix.ui.emit to": `string|string[]|"all"`, "msix.http.request headers": "table<string, string>",
               "msix.looks.people models": "string[]", "msix.store.set_many entries": "table<string, any>",
-              "msix.store.delete_many keys": "string[]", "msix.shops.define listings": "{def_id: string, price: integer, stock: integer?}[]"};
+              "msix.store.delete_many keys": "string[]", "msix.shops.define listings": "{def_id: string, price: integer, stock: integer?}[]",
+              "msix.menu.set_policy policy": "SixMMenuPolicyChange",
+              "msix.npcs.set_state state": `"normal"|"hands_up"|"cower"|"flee"|"dead"`};
 
 const strip = d => d.replace(/\s*\([^()]*\)\s*$/, "").trim();
 export const optional = d => /^\S+\?/.test(d) || /\?$/.test(strip(d)) || /\(or [^)]*\)/.test(d);

@@ -48,14 +48,33 @@ function Server:http_requests() end
 ---@return SixMTestServer
 function Server:deny(permission) end
 
----A player who is online.
----@param p {session: string, name: string?, character_id: string?, account_id: string?, display_name: string?}
+---A player who is online. `roles` are the server roles they hold (for msix.menu.*, 0.2.43); `game_wallet` is what
+---msix.players.game_wallet returns for them (0.2.43).
+---@param p {session: string, name: string?, character_id: string?, account_id: string?, display_name: string?, roles: string[]?, game_wallet: table?}
 ---@return SixMTestServer
 function Server:player(p) end
 
----The player leaves (their session is gone).
+---The player leaves (their session is gone, with any msix.menu.set_policy word on them).
 ---@param session string
 function Server:leave(session) end
+
+---The server's [menu] table of gameplay.toml, for msix.menu.* (0.2.43):
+---`s:menu{mode = "roles", roles = {"admin"}, features = {god_mode = {"admin"}, noclip = false}}`.
+---@param cfg {mode: "everyone"|"roles"|"off"?, roles: string[]?, features: table<string, boolean|string|string[]>?}
+---@return SixMTestServer
+function Server:menu(cfg) end
+
+---msix.menu.get_policy(session) as the resource sees it (0.2.43).
+---@param session string
+---@return SixMMenuPolicy?
+function Server:menu_policy(session) end
+
+---msix.menu.set_policy(session, t) as the resource would call it; raises its errors (0.2.43). What it sent the player's
+---game is in `s:messages({kind = "player.menu"})`.
+---@param session string
+---@param t SixMMenuPolicyChange?
+---@return SixMMenuPolicy
+function Server:menu_set(session, t) end
 
 ---Starts the resource now (it also starts on the first command, event or page call).
 ---@return SixMTestServer

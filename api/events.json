@@ -365,6 +365,27 @@
         "origin_session",
         "reason"
       ]
+    },
+    {
+      "name": "sixm.menu.blocked",
+      "source": "server (gameplay.toml [menu]): a player tried an F8 menu feature the policy blocks; at most once per player and feature every 2 s (0.2.43)",
+      "fields": [
+        "session",
+        "character_id",
+        "feature",
+        "method",
+        "source"
+      ]
+    },
+    {
+      "name": "sixm.wallet.rise",
+      "source": "server ([economy] game_wallet and NPC loot): a rise of a player's game wallet that the NPC-loot rules did not credit (no kill, too large, no kill data); a robbery resource counts it as its take (0.2.43)",
+      "fields": [
+        "session",
+        "character_id",
+        "rise",
+        "outcome"
+      ]
     }
   ]
 }
