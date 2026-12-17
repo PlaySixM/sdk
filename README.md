@@ -154,3 +154,7 @@ Serve a resource with a manifest like `examples/status/manifest.json`. A SixM ho
 ### API maturity
 
 The JSON field `status` describes the evidence for each contract. “Server tested” describes server behavior. Resource APIs, permissions and the bridge remain versioned alpha contracts. No stable ABI is promised. Register a new capability only after verifying its permission, error behavior and lifecycle.
+
+## Licence
+
+Published under the [SixM Community License](LICENSE): free to use, change and share for SixM, not for other platforms. The SixM name and logo are for the official project ([TRADEMARK.md](TRADEMARK.md)); contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [CLA](CLA.md).
