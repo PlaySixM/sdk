@@ -1785,6 +1785,148 @@
       "returns": "true when a spawn was set and is now cleared (the character enters at the server spawn again), false when there was none",
       "status": "alpha server contract",
       "errors": []
+    },
+    {
+      "name": "msix.players.game_wallet",
+      "permission": "sixm.players.wallet",
+      "args": "positional",
+      "input": {
+        "session": "string (the player's session; a table {session = ...} works too)"
+      },
+      "returns": "{cash, bank, observed_ms, mode, cap, mirror}: the game's own pocket cash and its bank app balance in whole dollars as the player's game last reported them, with when (Unix ms), the server's [economy] game_wallet mode and cap and the mirror's state; nil without a report, for a player not playing, or with game_wallet = \"off\" (and game_bank off). Advisory: the player's game reports it, so never pay out from it",
+      "status": "alpha server contract",
+      "since": "0.2.43",
+      "errors": [
+        "players.game_wallet(session)"
+      ]
+    },
+    {
+      "name": "msix.menu.get_policy",
+      "permission": "sixm.menu.read",
+      "args": "positional",
+      "input": {
+        "session": "string (a table {session = ...} works too)"
+      },
+      "returns": "{session, enabled, mode, features = {teleport = true, ...}, roles = {...}, overridden}: the F8 menu (SixM Menu) as this player gets it on this server ([menu] in gameplay.toml, the player's roles, a resource's set_policy); nil when the session is not playing",
+      "status": "alpha server contract",
+      "since": "0.2.43",
+      "errors": [
+        "menu.get_policy(session)"
+      ]
+    },
+    {
+      "name": "msix.menu.set_policy",
+      "permission": "sixm.menu.manage",
+      "args": "positional",
+      "input": {
+        "session": "string",
+        "policy": "table? {enabled = boolean?, roles = {role, ...}?, features = {name = boolean}?}; nil clears this resource's word and the configuration applies again"
+      },
+      "returns": "the new policy (get_policy's shape). The player's game is told at once. It lasts until it is cleared or the player leaves (a reconnect keeps it). Features: teleport, vehicle_spawn, vehicle_tools, god_mode, never_wanted, weapons, noclip, freecam, sandbox, visuals, player_list, spectate, appearance, pvp_protection",
+      "status": "alpha server contract",
+      "since": "0.2.43",
+      "errors": [
+        "not-found: the session is not playing",
+        "menu.set_policy: unknown key, unknown feature, a role that is not 1-32 of a-z 0-9 _ -, or a value that is not true or false"
+      ]
+    },
+    {
+      "name": "msix.combat.raise_wanted",
+      "permission": "sixm.wanted",
+      "input": {
+        "session": "string",
+        "level": "integer 1-5",
+        "label": "string? (at most 48 bytes; the game shows \"Wanted: you are with <label>\")"
+      },
+      "returns": "true when the player has at least that wanted level now (a shared level: the game raises its stars and, with [population.police], the server's police come); false when [combat] is off or the player is not playing. Never lowers a level; it is lost like any shared level (sixm.wanted.changed level 0, reason escaped) and never spreads to passengers",
+      "status": "alpha server contract",
+      "since": "0.2.43",
+      "errors": [
+        "combat.raise_wanted expects {session = string, level = 1-5, label = string (at most 48 bytes)?}"
+      ]
+    },
+    {
+      "name": "msix.npcs.sites",
+      "permission": "sixm.npcs",
+      "input": {},
+      "returns": "array of {name, instance, x, y, z, radius, active, npcs}: every [[population.sites]] place of gameplay.toml, whether a player is within its radius now (its NPCs exist only then) and the entity ids of its NPCs",
+      "status": "experimental server contract",
+      "since": "0.2.43",
+      "errors": [
+        "population is off ([population] enabled = false)"
+      ]
+    },
+    {
+      "name": "msix.npcs.list",
+      "permission": "sixm.npcs",
+      "args": "optional table",
+      "input": {
+        "site": "string? (a [[population.sites]] name; omitted: every site NPC)"
+      },
+      "returns": "array of {entity, site, model, outfit, behaviour, state, x, y, z, heading, owner}: the NPCs of one site or of every site. entity is the id every player's game knows; model is 16 hex digits; state is normal, hands_up, cower, flee or dead; owner is the session whose game runs the NPC (\"0\": nobody yet)",
+      "status": "experimental server contract",
+      "since": "0.2.43",
+      "errors": [
+        "population is off ([population] enabled = false)"
+      ]
+    },
+    {
+      "name": "msix.npcs.set_state",
+      "permission": "sixm.npcs",
+      "input": {
+        "entity": "integer (an entity id from npcs.list or npcs.sites; police officers too)",
+        "state": "string: normal, hands_up, cower, flee or dead"
+      },
+      "returns": "true; every game that shows the NPC applies the state (sent with the NPC to players who see it later)",
+      "status": "experimental server contract",
+      "since": "0.2.43",
+      "errors": [
+        "population is off ([population] enabled = false)",
+        "npcs.set_state({entity = id, state = ...})",
+        "npcs.set_state: state is normal, hands_up, cower, flee or dead",
+        "npcs.set_state: no such NPC"
+      ]
+    },
+    {
+      "name": "msix.npcs.spawn",
+      "permission": "sixm.npcs",
+      "input": {
+        "site": "string (a [[population.sites]] name; the site must be active: a player within its radius)",
+        "model": "string (16 hex digits, or a creator model name such as s_m_x_aa_securityguardbank_00)",
+        "outfit": "integer? (0-4095; default: a random outfit of the model)",
+        "x": "number",
+        "y": "number",
+        "z": "number",
+        "heading": "number? (degrees, clockwise from +Y)",
+        "behaviour": "string? (stand (default), guard, wander, wander:<m> or scenario:<hash>)"
+      },
+      "returns": "integer: the new NPC's entity id, the same for every player. It goes when the site deactivates (no player within its radius for despawn_after_s), or with npcs.remove",
+      "status": "experimental server contract",
+      "since": "0.2.43",
+      "errors": [
+        "population is off ([population] enabled = false)",
+        "npcs.spawn: finite x, y, z are required",
+        "npcs.spawn: model is 16 hex digits or a creator model name",
+        "npcs.spawn: no such site",
+        "npcs.spawn: the site is not active (no player within its radius)",
+        "npcs.spawn: outside the site",
+        "npcs.spawn: the site is full",
+        "npcs.spawn: behaviour is stand, guard, wander, wander:<m> or scenario:<hash>"
+      ]
+    },
+    {
+      "name": "msix.npcs.remove",
+      "permission": "sixm.npcs",
+      "input": {
+        "entity": "integer"
+      },
+      "returns": "true when it was a site NPC and is gone now (a fixed NPC of the site comes back when the site activates again); false otherwise",
+      "status": "experimental server contract",
+      "since": "0.2.43",
+      "errors": [
+        "population is off ([population] enabled = false)",
+        "npcs.remove({entity = id})"
+      ]
     }
   ]
 }

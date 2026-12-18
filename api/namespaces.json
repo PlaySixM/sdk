@@ -162,6 +162,27 @@
       "summary": "Buy, sell and rent properties, and decide who may enter them.",
       "guide": "developers/roleplay.md",
       "example": "local p = msix.property.get({property_id = \"apt.harbor.1\"})\nif p.state == \"available\" then\n  msix.property.purchase({character_id = character_id, property_id = p.property_id,\n    request_key = \"buy:\" .. character_id .. \":\" .. p.property_id})\nend\nmsix.property.grant_access({character_id = character_id, property_id = p.property_id, target_id = friend_id, level = \"guest\"})"
+    },
+    {
+      "name": "msix.menu",
+      "title": "The F8 menu's policy",
+      "summary": "Read what the SixM Menu (F8) offers a player on this server and change it for one player: open or closed, extra roles, single features on or off. The server also refuses the actions of a blocked feature it serves itself.",
+      "guide": "developers/menu-policy.md",
+      "example": "-- On duty: noclip for this officer only; off duty: back to the server's [menu] rules.\nmsix.on(\"acme.police.duty\", function(e)\n  if e.on_duty then\n    msix.menu.set_policy(e.session, {roles = {\"police\"}, features = {noclip = true}})\n  else\n    msix.menu.set_policy(e.session, nil)\n  end\nend)\n\nmsix.on(\"sixm.menu.blocked\", function(e)\n  if e.source == \"server\" then msix.log.warn(e.session .. \" tried \" .. e.feature) end\nend)"
+    },
+    {
+      "name": "msix.combat",
+      "title": "Combat",
+      "summary": "Raise a player's wanted level as a shared level, for example when your resource decides a crime happened (a robbery alarm). The server's combat events (sixm.combat.hit, sixm.wanted.changed) tell you what players did.",
+      "guide": "developers/sixm-online.md",
+      "example": "-- An alarm: everyone inside the bank gets two stars.\nfor _, s in ipairs(inside_bank) do\n  msix.combat.raise_wanted{session = s, level = 2, label = \"a robbery crew\"}\nend\n\nmsix.on(\"sixm.wanted.changed\", function(e)\n  if e.level == 0 then msix.log.info(e.session .. \" lost the police\") end\nend)"
+    },
+    {
+      "name": "msix.npcs",
+      "title": "Shared NPCs (experimental)",
+      "summary": "The NPCs of [[population.sites]] places (bank tellers and guards, soldiers at a base) that every player sees the same: list them, set a state every game applies (hands up, cower, flee), add and remove extra NPCs while a site is active. Needs [population] enabled = true; not yet played in game.",
+      "guide": "developers/shared-world.md",
+      "example": "-- A holdup: the bank's staff put their hands up for every player.\nfor _, npc in ipairs(msix.npcs.list{site = \"bank_downtown\"}) do\n  msix.npcs.set_state{entity = npc.entity, state = \"hands_up\"}\nend\n-- A guard at the door while the site is active.\nlocal guard = msix.npcs.spawn{site = \"bank_downtown\", model = \"s_m_x_aa_securityguardbank_00\",\n  x = 120.5, y = -340.2, z = 12.0, heading = 90, behaviour = \"guard\"}"
     }
   ]
 }
