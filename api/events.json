@@ -367,6 +367,15 @@
       ]
     },
     {
+      "name": "sixm.police.arrested",
+      "source": "server police ([population.police] arrest, 0.2.43): one of the player's own officers held them on foot; their stars are cleared with reason arrested and the units retire",
+      "fields": [
+        "session",
+        "character_id",
+        "level"
+      ]
+    },
+    {
       "name": "sixm.menu.blocked",
       "source": "server (gameplay.toml [menu]): a player tried an F8 menu feature the policy blocks; at most once per player and feature every 2 s (0.2.43)",
       "fields": [
