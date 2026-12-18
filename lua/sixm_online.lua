@@ -4,7 +4,7 @@
 -- msix.resources.call(<resource id>, <export>, ...) from a resource that lists the resource under
 -- [dependencies]. Exports marked "type resources only" answer only resources listed in that resource's
 -- type_resources (online.activities, online.missions). Guide: https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md
--- Matches SixM 0.2.42.
+-- Matches SixM 0.2.43.
 
 ---An activity a type resource registers (online.activities "register_type").
 ---@class SixMOnline.ActivityType
@@ -124,3 +124,7 @@
 ---Exports of online.creator (read-only).
 ---@class SixMOnline.creator
 ---@field look_of fun(character_id: string): table? The character's look (model, body, outfit, shape, pieces, ink), nil without one
+
+---Exports of online.robberies (0.2.43, read-only, any dependent resource): the robberies running now.
+---@class SixMOnline.robberies
+---@field robberies fun(): {robbery_id: string, place: string, kind: string, phase: string, take: integer, crew: integer}[] kind is store, gas, liquor, jewelry, bank or atm; phase is active or escape; take in dollars so far

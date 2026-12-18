@@ -1846,6 +1846,20 @@
       ]
     },
     {
+      "name": "msix.combat.claim_cash",
+      "permission": "sixm.cash.claim",
+      "input": {
+        "session": "string",
+        "ms": "integer 0-60000 (0 releases the claim)"
+      },
+      "returns": "true when the claim is set: for ms milliseconds every rise of the player's game wallet comes to resources as sixm.wallet.rise with outcome claimed and is never credited as NPC loot (renew it while it applies; online.robberies renews it every tick for a crew member inside a place being robbed); false when [combat] is off or the player is not playing. It pays nothing by itself: the resource decides what a rise is worth",
+      "status": "alpha server contract",
+      "since": "0.2.43",
+      "errors": [
+        "combat.claim_cash expects {session = string, ms = 0-60000}"
+      ]
+    },
+    {
       "name": "msix.npcs.sites",
       "permission": "sixm.npcs",
       "input": {},

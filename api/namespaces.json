@@ -173,9 +173,9 @@
     {
       "name": "msix.combat",
       "title": "Combat",
-      "summary": "Raise a player's wanted level as a shared level, for example when your resource decides a crime happened (a robbery alarm). The server's combat events (sixm.combat.hit, sixm.wanted.changed) tell you what players did.",
+      "summary": "Raise a player's wanted level as a shared level, for example when your resource decides a crime happened (a robbery alarm), and claim a player's game-wallet rises for your resource (a robbery's take) instead of NPC loot. The server's combat events (sixm.combat.hit, sixm.wanted.changed, sixm.wallet.rise) tell you what players did.",
       "guide": "developers/sixm-online.md",
-      "example": "-- An alarm: everyone inside the bank gets two stars.\nfor _, s in ipairs(inside_bank) do\n  msix.combat.raise_wanted{session = s, level = 2, label = \"a robbery crew\"}\nend\n\nmsix.on(\"sixm.wanted.changed\", function(e)\n  if e.level == 0 then msix.log.info(e.session .. \" lost the police\") end\nend)"
+      "example": "-- An alarm: everyone inside the bank gets two stars.\nfor _, s in ipairs(inside_bank) do\n  msix.combat.raise_wanted{session = s, level = 2, label = \"a robbery crew\"}\n  msix.combat.claim_cash{session = s, ms = 1000} -- renew every tick while they are inside\nend\n\nmsix.on(\"sixm.wallet.rise\", function(e)\n  if e.outcome == \"claimed\" then take = take + e.rise end\nend)\n\nmsix.on(\"sixm.wanted.changed\", function(e)\n  if e.level == 0 then msix.log.info(e.session .. \" lost the police\") end\nend)"
     },
     {
       "name": "msix.npcs",
