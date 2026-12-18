@@ -203,7 +203,7 @@ msix = {}
 ---@class msix.characters
 msix.characters = {}
 
----Combat: Raise a player's wanted level as a shared level, for example when your resource decides a crime happened (a robbery alarm). The server's combat events (sixm.combat.hit, sixm.wanted.changed) tell you what players did.
+---Combat: Raise a player's wanted level as a shared level, for example when your resource decides a crime happened (a robbery alarm), and claim a player's game-wallet rises for your resource (a robbery's take) instead of NPC loot. The server's combat events (sixm.combat.hit, sixm.wanted.changed, sixm.wallet.rise) tell you what players did.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md)
 ---@class msix.combat
 msix.combat = {}
@@ -2082,6 +2082,18 @@ function msix.combat.raise_wanted(args) end
 ---@field session string
 ---@field level integer 1-5
 ---@field label? string at most 48 bytes; the game shows "Wanted: you are with <label>"
+
+---Returns: true when the claim is set: for ms milliseconds every rise of the player's game wallet comes to resources as sixm.wallet.rise with outcome claimed and is never credited as NPC loot (renew it while it applies; online.robberies renews it every tick for a crew member inside a place being robbed); false when [combat] is off or the player is not playing. It pays nothing by itself: the resource decides what a rise is worth
+---
+---Permission: `sixm.cash.claim` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: alpha server contract.
+---Raises: combat.claim_cash expects {session = string, ms = 0-60000}.
+---@param args SixMArgs.combat.claim_cash
+---@return boolean
+function msix.combat.claim_cash(args) end
+
+---@class SixMArgs.combat.claim_cash
+---@field session string
+---@field ms integer 0-60000 (0 releases the claim)
 
 ---Returns: array of {name, instance, x, y, z, radius, active, npcs}: every [[population.sites]] place of gameplay.toml, whether a player is within its radius now (its NPCs exist only then) and the entity ids of its NPCs
 ---

@@ -89,6 +89,7 @@ test("0.2.43 menu policy, game wallet, wanted level and shared NPCs are catalogu
   const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
   const expected = {"msix.players.game_wallet": "sixm.players.wallet", "msix.menu.get_policy": "sixm.menu.read",
                     "msix.menu.set_policy": "sixm.menu.manage", "msix.combat.raise_wanted": "sixm.wanted",
+                    "msix.combat.claim_cash": "sixm.cash.claim",
                     "msix.npcs.sites": "sixm.npcs", "msix.npcs.list": "sixm.npcs", "msix.npcs.set_state": "sixm.npcs",
                     "msix.npcs.spawn": "sixm.npcs", "msix.npcs.remove": "sixm.npcs"};
   for (const [name, permission] of Object.entries(expected)) {
