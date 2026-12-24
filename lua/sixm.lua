@@ -2820,7 +2820,7 @@ function msix.robbery_world.client(args) end
 ---Returns: true, or false when the player's launcher is too old, or the player or the target is not in the world (yet). Shows a player the press-E prompt at a person, another player, a place or an object. The same id again changes it in place. The press comes back as the event interact.used {session, id, option, resource}. The prompt goes away by itself when the NPC is gone, the player changes character or your resource stops
 ---
 ---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
----Raises: interact.show: exactly one of entity, player, x y z, or models is needed; interact.show: options is a list of 1 to 4 {id, label}; interact.show: limit: a player has at most 16 prompts.
+---Raises: interact.show: exactly one of entity, player, x y z, or models is needed; interact.show: options is a list of 1 to 4 {id, label}; interact.show: an option's key is "E", "G", "B" or "M"; interact.show: two options have the key "E"; interact.show: limit: a player has at most 16 prompts.
 ---@param args SixMArgs.interact.show
 ---@return boolean
 function msix.interact.show(args) end
@@ -2828,7 +2828,7 @@ function msix.interact.show(args) end
 ---@class SixMArgs.interact.show
 ---@field session string
 ---@field id string 1-64 of a-z A-Z 0-9 _ . : -
----@field options {id: string, label: string}[] list of 1-4 {id, label} (a label is at most 40 bytes; the keys are E, G, B and M)
+---@field options {id: string, label: string}[] list of 1-4 {id, label, key?} (a label is at most 40 bytes; the keys are E, G, B and M in this order; key = "G" keeps an option on that key)
 ---@field title? string at most 40 bytes
 ---@field entity? integer a shared NPC, from npcs.near or npcs.list
 ---@field player? string another player's session
@@ -2863,7 +2863,7 @@ function msix.interact.supported(args) end
 ---@class SixMArgs.interact.supported
 ---@field session string
 
----Returns: true, or false when there is no such NPC or nobody's game can show it. A person turns to the player and greets, nods, refuses, says thanks or says goodbye. Everyone within 40 m sees it. The voice line plays only where the game has one
+---Returns: true, or false when there is no such NPC or nobody's game can show it. A person turns to the player and greets, nods, refuses, says goodbye, or takes and hands over something with a thank you (the player reaches out too, nothing is in their hands). Everyone within 40 m sees the turn. The voice line plays only where the game has one
 ---
 ---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
 ---Raises: interact.react({session, entity, kind = "greet"|"nod"|"refuse"|"handover"|"bye"}).
