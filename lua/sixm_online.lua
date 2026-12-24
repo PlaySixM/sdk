@@ -4,7 +4,7 @@
 -- msix.resources.call(<resource id>, <export>, ...) from a resource that lists the resource under
 -- [dependencies]. Exports marked "type resources only" answer only resources listed in that resource's
 -- type_resources (online.activities, online.missions). Guide: https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md
--- Matches SixM 0.2.43.
+-- Matches SixM 0.2.46.
 
 ---An activity a type resource registers (online.activities "register_type").
 ---@class SixMOnline.ActivityType

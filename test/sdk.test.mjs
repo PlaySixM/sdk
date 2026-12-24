@@ -106,6 +106,22 @@ test("0.2.43 menu policy, game wallet, wanted level and shared NPCs are catalogu
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   for (const fn of ["menu", "menu_policy", "menu_set"]) assert.match(kit, new RegExp(`^function Server:${fn}\\(`, "m"), fn);
 });
+test("0.2.46 prompts, street people and client options are catalogued and annotated", async () => {
+  const api = await load("gameplay.json"), events = await load("events.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  const expected = {"msix.interact.show": "sixm.interact", "msix.interact.hide": "sixm.interact", "msix.interact.supported": "sixm.interact",
+                    "msix.interact.react": "sixm.interact", "msix.npcs.near": "sixm.npcs", "msix.npcs.street_car": "sixm.npcs",
+                    "msix.npcs.take_car": "sixm.npcs", "msix.players.set_client_options": "sixm.players.client"};
+  for (const [name, permission] of Object.entries(expected)) {
+    const m = api.methods.find(x=>x.name===name);
+    assert.ok(m, name); assert.equal(m.permission, permission, name); assert.equal(m.since, "0.2.46", name);
+    assert.ok(lua.includes(`\nfunction ${name}(`), name);
+  }
+  assert.ok(lua.includes("\nfunction msix.players.set_client_options(session, options) end"));
+  assert.ok(events.events.some(e=>e.name==="interact.used"));
+  const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  assert.ok(kit.includes("function Server:emit(event, payload, source)"));
+});
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.match(kit, /lua5\.4 sixm_test\.lua/);

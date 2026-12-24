@@ -177,6 +177,25 @@
 ---@field heading number Degrees, clockwise from +Y
 ---@field owner string The session whose game runs it ("0": nobody yet)
 
+---@class SixMNearNpc A pedestrian near a player (msix.npcs.near)
+---@field entity integer
+---@field model string 16 hex digits
+---@field x number
+---@field y number
+---@field z number
+---@field distance number Metres
+
+---@class SixMStreetCar The street car a player drives (msix.npcs.street_car)
+---@field entity integer
+---@field key string The model key
+---@field model string
+---@field parked boolean It was a parked car, not traffic
+---@field x number
+---@field y number
+---@field z number
+---@field heading number
+---@field speed number
+
 ---@class SixMProperty
 ---@field property_id string
 ---@field kind string
@@ -197,6 +216,16 @@
 ---@field resource SixMResourceInfo This resource: id (the folder name, "acme.taxi"), name, version ("1.2.0") and folder, from resource.toml.
 ---@field config table The resource's config.toml as a table, with the server owner's [resource_config."<id>"] overrides from gameplay.toml applied. {} without a config file.
 msix = {}
+
+---Accounts: The SixM account behind a character or a session.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/api-reference.md)
+---@class msix.accounts
+msix.accounts = {}
+
+---Appearance: A character's look: read it, change it, dress it in outfits, and preview it before saving. Needs a [character_appearance] catalogue in gameplay.toml; without one every function answers "unsupported".
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/api-reference.md)
+---@class msix.appearance
+msix.appearance = {}
 
 ---Characters: Characters of this server: attributes, outfits and data each resource keeps per character.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/roleplay.md)
@@ -237,6 +266,11 @@ msix.http = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/README.md)
 ---@class msix.instances
 msix.instances = {}
+
+---Press E prompts: A prompt at a person, another player, a place or an object, and what people do when spoken to. The press arrives as the event interact.used.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/press-e.md)
+---@class msix.interact
+msix.interact = {}
 
 ---Inventory: Containers (a character's pockets, a property's storage) with slots, weights and item metadata.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/roleplay.md)
@@ -283,6 +317,11 @@ msix.property = {}
 ---@class msix.resources
 msix.resources = {}
 
+---Robbery places (experimental): The shared state of the game's own robbery places: what is broken, open or taken.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/shared-world.md)
+---@class msix.robbery_world
+msix.robbery_world = {}
+
 ---Sessions: A session is a player's connection. It has at most one active character. Map a session to its character before you act for the player.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/commands-and-permissions.md)
 ---@class msix.session
@@ -292,6 +331,11 @@ msix.session = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/cookbook/shop-page.md)
 ---@class msix.shops
 msix.shops = {}
+
+---Sounds (experimental): Play a sound from this resource's stream folder for one player, everyone, or everyone near a place. Hearing it in the game has not been verified yet.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/client-content.md)
+---@class msix.sound
+msix.sound = {}
 
 ---Store: A key-value store per resource in the server database: kept across restarts, private to the resource. The SixM counterpart of KVP.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/store.md)
@@ -322,6 +366,12 @@ msix.vehicles = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/cookbook/race.md)
 ---@class msix.world
 msix.world = {}
+
+---@class msix.appearance.outfits
+msix.appearance.outfits = {}
+
+---@class msix.appearance.preview
+msix.appearance.preview = {}
 
 ---@class msix.characters.data
 msix.characters.data = {}
@@ -1553,6 +1603,70 @@ function msix.characters.data.keys(args) end
 ---@class SixMArgs.characters.data.keys
 ---@field character_id string
 
+---Returns: true. Removes a character for good. The player must not be playing it
+---
+---Permission: `characters.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: in-use: the character is in a session; not-owner:; not-found:.
+---@param args SixMArgs.characters.retire
+---@return boolean
+function msix.characters.retire(args) end
+
+---@class SixMArgs.characters.retire
+---@field account_id string
+---@field character_id string
+
+---Returns: array of {character_id, name}. Active characters whose name equals or starts with query (ids and names only)
+---
+---Permission: `characters.lookup` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: limit must be 1-20.
+---@param args SixMArgs.characters.find
+---@return table[]
+function msix.characters.find(args) end
+
+---@class SixMArgs.characters.find
+---@field query string
+---@field limit? integer 1-20
+
+---Returns: true. Replaces the character's look after checking it
+---
+---Permission: `characters.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid:; unsupported:; not-found:; no-session:.
+---@param args SixMArgs.characters.set_appearance
+---@return boolean
+function msix.characters.set_appearance(args) end
+
+---@class SixMArgs.characters.set_appearance
+---@field character_id string
+---@field appearance table
+
+---Returns: true. Replaces the free table a character carries
+---
+---Permission: `characters.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid:; not-found:.
+---@param args SixMArgs.characters.set_metadata
+---@return boolean
+function msix.characters.set_metadata(args) end
+
+---@class SixMArgs.characters.set_metadata
+---@field character_id string
+---@field metadata table
+
+---Returns: table. What looks this server accepts (the old, schema 1 form)
+---
+---Permission: `characters.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---@return table
+function msix.characters.capabilities() end
+
+---Returns: {ok = true} or {ok = false, error}. Checks an appearance without saving it
+---
+---Permission: `characters.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---@param args SixMArgs.characters.validate_appearance
+---@return table
+function msix.characters.validate_appearance(args) end
+
+---@class SixMArgs.characters.validate_appearance
+---@field appearance table
+
 ---Returns: account: {account_id, owner, currency, kind, balance}; an account never used has account_id "" and balance 0
 ---
 ---Permission: `economy.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
@@ -1677,6 +1791,20 @@ function msix.economy.take(args) end
 ---Permission: `economy.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
 ---@return table[]
 function msix.economy.currencies() end
+
+---Returns: true. Defines or updates a currency
+---
+---Permission: `gameplay.define` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid:.
+---@param args SixMArgs.economy.define_currency
+---@return boolean
+function msix.economy.define_currency(args) end
+
+---@class SixMArgs.economy.define_currency
+---@field code string
+---@field name? string
+---@field max_balance? integer
+---@field max_transaction? integer
 
 ---Returns: array of item definitions
 ---
@@ -2008,6 +2136,113 @@ function msix.property.define(args) end
 ---@field storage_slots? integer
 ---@field metadata? table
 
+---Returns: string. The name of the private copy of the interior this character would enter
+---
+---Permission: `property.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found:.
+---@param args SixMArgs.property.instance_id
+---@return string
+function msix.property.instance_id(args) end
+
+---@class SixMArgs.property.instance_id
+---@field character_id string
+---@field property_id string
+
+---Returns: array of {offer_id, property_id, seller_id, buyer_id, price, expires_at}. Open sale offers to or from a character
+---
+---Permission: `property.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---@param args SixMArgs.property.offers
+---@return table[]
+function msix.property.offers(args) end
+
+---@class SixMArgs.property.offers
+---@field character_id string
+
+---Returns: array of {character_id, name, level, granted_by, expires_at}. Who was given access. Only managers and above may ask
+---
+---Permission: `property.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-owner:; no-session:.
+---@param args SixMArgs.property.access_list
+---@return table[]
+function msix.property.access_list(args) end
+
+---@class SixMArgs.property.access_list
+---@field character_id string
+---@field property_id string
+
+---Returns: {offer_id, property_id, seller_id, buyer_id, price, expires_at}. The owner offers the property to another character
+---
+---Permission: `property.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-owner:; not-found:; no-session:.
+---@param args SixMArgs.property.offer_sale
+---@return table
+function msix.property.offer_sale(args) end
+
+---@class SixMArgs.property.offer_sale
+---@field character_id string
+---@field property_id string
+---@field buyer_id string
+---@field price integer cents
+---@field valid_s? integer default 3600
+
+---Returns: {transaction_id, from_balance, to_balance, replayed}. The buyer accepts an offer
+---
+---Permission: `property.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found:; insufficient-funds:; no-session:.
+---@param args SixMArgs.property.accept_offer
+---@return table
+function msix.property.accept_offer(args) end
+
+---@class SixMArgs.property.accept_offer
+---@field character_id string
+---@field offer_id string
+---@field payment? string cash or bank, default bank
+---@field request_key? string 1-128
+
+---Returns: true. The seller or buyer cancels an offer
+---
+---Permission: `property.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found:; no-session:.
+---@param args SixMArgs.property.cancel_offer
+---@return boolean
+function msix.property.cancel_offer(args) end
+
+---@class SixMArgs.property.cancel_offer
+---@field character_id string
+---@field offer_id string
+
+---Returns: array of property id. Ends every rental whose time is up and returns their ids
+---
+---Permission: `property.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---@return string[]
+function msix.property.expire_rentals() end
+
+---Returns: true. The owner adds a co-owner
+---
+---Permission: `property.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-owner:; not-found:; no-session:.
+---@param args SixMArgs.property.add_co_owner
+---@return boolean
+function msix.property.add_co_owner(args) end
+
+---@class SixMArgs.property.add_co_owner
+---@field character_id string
+---@field property_id string
+---@field co_owner_id string
+
+---Returns: true. The owner removes a co-owner
+---
+---Permission: `property.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-owner:; not-found:; no-session:.
+---@param args SixMArgs.property.remove_co_owner
+---@return boolean
+function msix.property.remove_co_owner(args) end
+
+---@class SixMArgs.property.remove_co_owner
+---@field character_id string
+---@field property_id string
+---@field co_owner_id string
+
 ---Returns: string: the realm in gameplay.toml [online] realm: "official", "community" or "" when the section is absent. Progression (rank and RP) runs only on "official"
 ---
 ---Permission: none. Status: alpha server contract.
@@ -2052,6 +2287,27 @@ function msix.online.clear_spawn(args) end
 ---@param session string the player's session; a table {session = ...} works too
 ---@return SixMGameWallet?
 function msix.players.game_wallet(session) end
+
+---Returns: true. Changes the [client.world] options for one player, for example no wanted level for police on duty. It lasts until they leave; nil gives the server's options back. The player needs the 0.2.46 launcher or newer. An older one ignores it
+---
+---Permission: `sixm.players.client` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: invalid_argument: players.set_client_options: unknown option or a value of the wrong type; not-found: the session is not playing.
+---@param session string
+---@param options? table {world = {wanted_level = false, ...}}: any of the [client.world] options; nil gives the server's own back
+---@return boolean
+function msix.players.set_client_options(session, options) end
+
+---Returns: vitals. Gets a downed character up again. It exists only on servers with [vitals] on_death = "downed"
+---
+---Permission: `vitals.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid:; not-found:.
+---@param args SixMArgs.players.revive
+---@return table
+function msix.players.revive(args) end
+
+---@class SixMArgs.players.revive
+---@field character_id string
+---@field health integer 1-max
 
 ---Returns: {session, enabled, mode, features = {teleport = true, ...}, roles = {...}, overridden}: the F8 menu (SixM Menu) as this player gets it on this server ([menu] in gameplay.toml, the player's roles, a resource's set_policy); nil when the session is not playing
 ---
@@ -2136,7 +2392,7 @@ function msix.npcs.spawn(args) end
 ---@class SixMArgs.npcs.spawn
 ---@field site string a [[population.sites]] name; the site must be active: a player within its radius
 ---@field model string 16 hex digits, or a creator model name such as s_m_x_aa_securityguardbank_00
----@field outfit? integer 0-4095; default: a random outfit of the model
+---@field outfit? integer 0-4095; default: a random outfit of the model; while it snows, a warm one if the model has any
 ---@field x number
 ---@field y number
 ---@field z number
@@ -2153,3 +2409,481 @@ function msix.npcs.remove(args) end
 
 ---@class SixMArgs.npcs.remove
 ---@field entity integer
+
+---Returns: array of at most 8 {entity, model, x, y, z, distance}; model is 16 hex digits. The people on the street close to a player, nearest first. Only calm, living ones that every player sees. Needs [population] with pedestrians. NPCs who fight, flee or lie dead are left out
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false); npcs.near({session, radius = 1-30}).
+---@param args SixMArgs.npcs.near
+---@return SixMNearNpc[]
+function msix.npcs.near(args) end
+
+---@class SixMArgs.npcs.near
+---@field session string
+---@field radius number 1-30 metres
+
+---Returns: {entity, key, model, parked, x, y, z, heading, speed}, or nil when they drive no street car. model is the name in the vehicle catalogue, "" when it is not in it; key is 16 hex digits; speed is in metres per second. The street car a player is driving now: traffic or a parked car, never a car from a garage or a script. Only for the driver. Needs [population] with traffic or parked cars
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false); npcs.street_car({session}).
+---@param args SixMArgs.npcs.street_car
+---@return SixMStreetCar?
+function msix.npcs.street_car(args) end
+
+---@class SixMArgs.npcs.street_car
+---@field session string
+
+---Returns: true once; false when this player does not drive that car, or it was taken before. Pay only on true. Takes the street car a player is driving, for example because they sold it. It disappears for everyone when nobody sits in it any more
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: population is off ([population] enabled = false); npcs.take_car({session, entity}).
+---@param args SixMArgs.npcs.take_car
+---@return boolean
+function msix.npcs.take_car(args) end
+
+---@class SixMArgs.npcs.take_car
+---@field session string
+---@field entity integer from npcs.street_car
+
+---Returns: {account_id, identity, display_name}. An account's id, identity and display name
+---
+---Permission: `accounts.resolve` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found:.
+---@param args SixMArgs.accounts.get
+---@return table
+function msix.accounts.get(args) end
+
+---@class SixMArgs.accounts.get
+---@field account_id string
+
+---Returns: {etag, runtime, models [{id, label, archetype, support, parameters (count), slots, presets}], items (count)}. The people and clothes this server knows
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: unsupported (no catalogue).
+---@return table
+function msix.appearance.catalogue() end
+
+---Returns: model. What can be changed on one person, and in which range
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: unsupported; not-found.
+---@param args SixMArgs.appearance.model
+---@return table
+function msix.appearance.model(args) end
+
+---@class SixMArgs.appearance.model
+---@field model string
+
+---Returns: {items [item], total, offset}; planned items are left out. Items filtered by model, slot and tag, paged (offset, limit 1-100); with character_id each has allowed
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; not-found; unsupported.
+---@param args SixMArgs.appearance.items
+---@return table
+function msix.appearance.items(args) end
+
+---@class SixMArgs.appearance.items
+---@field model? string
+---@field slot? string
+---@field tag? string
+---@field character_id? string
+---@field offset? integer >= 0
+---@field limit? integer 1-100 (50)
+
+---Returns: item. One item: slot, label, models, variants, tints, tags, requires, conflicts, covers, support, price
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found; unsupported.
+---@param args SixMArgs.appearance.item
+---@return table
+function msix.appearance.item(args) end
+
+---@class SixMArgs.appearance.item
+---@field item_id string
+
+---Returns: {appearance, resolved}. A person's starting look
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: unsupported.
+---@param args SixMArgs.appearance.default
+---@return table
+function msix.appearance.default(args) end
+
+---@class SixMArgs.appearance.default
+---@field model string
+
+---Returns: {ok = true, resolved} or {ok = false, error, reason}. Checks a look without saving it
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: unsupported (no catalogue).
+---@param args SixMArgs.appearance.validate
+---@return table
+function msix.appearance.validate(args) end
+
+---@class SixMArgs.appearance.validate
+---@field appearance table an appearance
+
+---Returns: {appearance, dropped [paths]}. Turns an old (schema 1) look into today's form
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; unsupported.
+---@param args SixMArgs.appearance.migrate
+---@return table
+function msix.appearance.migrate(args) end
+
+---@class SixMArgs.appearance.migrate
+---@field appearance table a schema 1 appearance
+
+---Returns: the saved appearance record: {character_id, revision, appearance, resolved}. A character's appearance: {character_id, revision, schema, appearance, resolved, valid, problem}
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found.
+---@param args SixMArgs.appearance.get
+---@return table
+function msix.appearance.get(args) end
+
+---@class SixMArgs.appearance.get
+---@field character_id string
+
+---Returns: the saved appearance record: {character_id, revision, appearance, resolved}. Replaces a character's whole look after checking it. On a server with no [character_appearance] catalogue every msix.appearance function answers "unsupported"
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; unsupported; conflict; restricted; stale; retired; not-found; no-session.
+---@param args SixMArgs.appearance.set
+---@return table
+function msix.appearance.set(args) end
+
+---@class SixMArgs.appearance.set
+---@field character_id string
+---@field appearance table an appearance
+---@field expected_revision? integer
+---@field force? boolean
+
+---Returns: the saved appearance record: {character_id, revision, appearance, resolved}. Changes only the named parts of a look
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; unsupported; conflict; restricted; stale; retired; not-found; no-session.
+---@param args SixMArgs.appearance.update
+---@return table
+function msix.appearance.update(args) end
+
+---@class SixMArgs.appearance.update
+---@field character_id string
+---@field patch table only what changes
+---@field expected_revision? integer
+---@field force? boolean
+
+---Returns: true. Saves what the character wears (outfit slots and preset) as a named outfit
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; slot-limit; retired; not-found; no-session.
+---@param args SixMArgs.appearance.outfits.save_current
+---@return boolean
+function msix.appearance.outfits.save_current(args) end
+
+---@class SixMArgs.appearance.outfits.save_current
+---@field character_id string
+---@field name string 1-32
+
+---Returns: the saved appearance record: {character_id, revision, appearance, resolved}. Applies a saved outfit with the same checks as appearance.set; returns the record
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found; unsupported; conflict; restricted; stale; no-session.
+---@param args SixMArgs.appearance.outfits.apply
+---@return table
+function msix.appearance.outfits.apply(args) end
+
+---@class SixMArgs.appearance.outfits.apply
+---@field character_id string
+---@field name string
+---@field expected_revision? integer
+---@field force? boolean
+
+---Returns: the saved appearance record: {character_id, revision, appearance, resolved}. Puts an outfit on without saving it
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; unsupported; conflict; restricted; stale; no-session.
+---@param args SixMArgs.appearance.outfits.wear
+---@return table
+function msix.appearance.outfits.wear(args) end
+
+---@class SixMArgs.appearance.outfits.wear
+---@field character_id string
+---@field outfit table an outfit
+---@field expected_revision? integer
+---@field force? boolean
+
+---Returns: array of tags. The tags that let a character wear restricted pieces
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found.
+---@param args SixMArgs.appearance.entitlements
+---@return string[]
+function msix.appearance.entitlements(args) end
+
+---@class SixMArgs.appearance.entitlements
+---@field character_id string
+
+---Returns: boolean. Whether a character may wear a piece
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found; unsupported.
+---@param args SixMArgs.appearance.may_wear
+---@return boolean
+function msix.appearance.may_wear(args) end
+
+---@class SixMArgs.appearance.may_wear
+---@field character_id string
+---@field item_id string
+
+---Returns: true (also when already held). Gives a character such a tag, for example "police"
+---
+---Permission: `appearance.admin` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; not-found; capacity.
+---@param args SixMArgs.appearance.grant
+---@return boolean
+function msix.appearance.grant(args) end
+
+---@class SixMArgs.appearance.grant
+---@field character_id string
+---@field tag string 1-64 (a-z 0-9 . _ - :)
+
+---Returns: true. Takes a tag away
+---
+---Permission: `appearance.admin` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found.
+---@param args SixMArgs.appearance.revoke
+---@return boolean
+function msix.appearance.revoke(args) end
+
+---@class SixMArgs.appearance.revoke
+---@field character_id string
+---@field tag string
+
+---Returns: preview. Starts trying looks on without saving anything
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: invalid; unsupported; not-found; capacity.
+---@param args SixMArgs.appearance.preview.begin
+---@return table
+function msix.appearance.preview.begin(args) end
+
+---@class SixMArgs.appearance.preview.begin
+---@field owner string 1-128 (the session id in SixM)
+---@field character_id? string absent: a draft
+---@field base? string|table or table? (a model id or an appearance; required for a draft)
+
+---Returns: preview. Changes the look being tried on
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found; invalid; unsupported; conflict.
+---@param args SixMArgs.appearance.preview.update
+---@return table
+function msix.appearance.preview.update(args) end
+
+---@class SixMArgs.appearance.preview.update
+---@field preview_id string
+---@field patch? table only what changes
+---@field appearance? table replaces the whole appearance
+
+---Returns: preview. Turns the preview or changes its camera
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found; invalid; unsupported.
+---@param args SixMArgs.appearance.preview.view
+---@return table
+function msix.appearance.preview.view(args) end
+
+---@class SixMArgs.appearance.preview.view
+---@field preview_id string
+---@field camera? string
+---@field heading? number 0-360
+---@field lighting? string
+
+---Returns: preview (nil for an owner without one). The preview a player has open
+---
+---Permission: `appearance.read` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found.
+---@param args SixMArgs.appearance.preview.get
+---@return table?
+function msix.appearance.preview.get(args) end
+
+---@class SixMArgs.appearance.preview.get
+---@field preview_id? string or give owner instead
+---@field owner? string the session the preview was begun for
+
+---Returns: the saved appearance record: {character_id, revision, appearance, resolved}. Saves the look being tried on
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found; unavailable (draft); stale; restricted; no-session.
+---@param args SixMArgs.appearance.preview.commit
+---@return table
+function msix.appearance.preview.commit(args) end
+
+---@class SixMArgs.appearance.preview.commit
+---@field preview_id string
+---@field force? boolean
+
+---Returns: true. Ends the preview and keeps the old look
+---
+---Permission: `appearance.manage` (request it in resource.toml; the owner grants it). Status: alpha server contract.
+---Raises: not-found.
+---@param args SixMArgs.appearance.preview.cancel
+---@return boolean
+function msix.appearance.preview.cancel(args) end
+
+---@class SixMArgs.appearance.preview.cancel
+---@field preview_id string
+
+---Returns: the sound's id. Plays a sound from this resource's stream folder for one player, several, everyone or everyone near a place. The server part works. Hearing it in the game has not been verified by us yet
+---
+---Permission: `sixm.sound` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---Raises: unavailable: server content is off (gameplay.toml [stream] enabled); not-found: <resource> sends no sound "<name>" (a .opus file in its stream folder, named by its path without .opus); invalid: to = "near" needs at; busy: at most 10 sounds every 5 seconds per resource.
+---@param args SixMArgs.sound.play
+---@return integer
+function msix.sound.play(args) end
+
+---@class SixMArgs.sound.play
+---@field name string the file's path in the stream folder without .opus
+---@field to string|string[]|"all"|"near" or array (a session, a list of sessions, "all" or "near")
+---@field at? table {x, y, z}; needed with "near"
+---@field range? number 1-200 (metres)
+---@field volume? number 0-1
+---@field loop? boolean
+
+---Returns: true, or false when the sound is not playing. Moves a playing sound of this resource
+---
+---Permission: `sixm.sound` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---Raises: invalid: at is {x = .., y = .., z = ..}.
+---@param args SixMArgs.sound.move
+---@return boolean
+function msix.sound.move(args) end
+
+---@class SixMArgs.sound.move
+---@field id integer
+---@field at table {x, y, z}
+
+---Returns: true, or false when the sound is not playing. Stops a sound of this resource for everyone who hears it
+---
+---Permission: `sixm.sound` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---@param args SixMArgs.sound.stop
+---@return boolean
+function msix.sound.stop(args) end
+
+---@class SixMArgs.sound.stop
+---@field id integer
+
+---Returns: array of {kind, model, flags, value, x, y, z, instance}; empty when robbery world state is off. What players broke, opened or took at a robbery place
+---
+---Permission: `sixm.robbery_world` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---@param args SixMArgs.robbery_world.state
+---@return table[]
+function msix.robbery_world.state(args) end
+
+---@class SixMArgs.robbery_world.state
+---@field site integer|string or hex string (the place)
+---@field instance? string
+
+---Returns: how many places were put back. Puts a robbed place back as it was for every player
+---
+---Permission: `sixm.robbery_world` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---@param args SixMArgs.robbery_world.reset
+---@return integer
+function msix.robbery_world.reset(args) end
+
+---@class SixMArgs.robbery_world.reset
+---@field site integer|string or hex string (0: every place)
+---@field instance? string
+
+---Returns: true, or false when robbery world state is off. Keeps a robbed place as it is for a time, so it does not reset by itself
+---
+---Permission: `sixm.robbery_world` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---@param args SixMArgs.robbery_world.hold
+---@return boolean
+function msix.robbery_world.hold(args) end
+
+---@class SixMArgs.robbery_world.hold
+---@field site integer|string or hex string (the place)
+---@field instance? string
+---@field ms number 0 to 30 days; 0 ends it
+
+---Returns: boolean. Whether this player's game reports what it changes at a robbery place
+---
+---Permission: `sixm.robbery_world` (request it in resource.toml; the owner grants it). Status: experimental server contract.
+---@param args SixMArgs.robbery_world.client
+---@return boolean
+function msix.robbery_world.client(args) end
+
+---@class SixMArgs.robbery_world.client
+---@field session string
+
+---Returns: true, or false when the player's launcher is too old, or the player or the target is not in the world (yet). Shows a player the press-E prompt at a person, another player, a place or an object. The same id again changes it in place. The press comes back as the event interact.used {session, id, option, resource}. The prompt goes away by itself when the NPC is gone, the player changes character or your resource stops
+---
+---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: interact.show: exactly one of entity, player, x y z, or models is needed; interact.show: options is a list of 1 to 4 {id, label}; interact.show: an option's key is "E", "G", "B" or "M"; interact.show: two options have the key "E"; interact.show: limit: a player has at most 16 prompts.
+---@param args SixMArgs.interact.show
+---@return boolean
+function msix.interact.show(args) end
+
+---@class SixMArgs.interact.show
+---@field session string
+---@field id string 1-64 of a-z A-Z 0-9 _ . : -
+---@field options {id: string, label: string}[] list of 1-4 {id, label, key?} (a label is at most 40 bytes; the keys are E, G, B and M in this order; key = "G" keeps an option on that key)
+---@field title? string at most 40 bytes
+---@field entity? integer a shared NPC, from npcs.near or npcs.list
+---@field player? string another player's session
+---@field x? number with y and z: a place
+---@field y? number
+---@field z? number
+---@field models? string[] list of 1-8 object model names
+---@field radius? number 0.5-60 (metres, default 2.2; at most 10 for entity, player and models)
+---@field height? number 0.5-20 (metres above or below, default 2.5)
+---@field vehicle? boolean|"only" false, true or "only"? (false: on foot only, the default; true: also in a vehicle; "only": only in one)
+
+---Returns: true when it was shown. Takes a prompt away. Without an id: every prompt of this resource for that player
+---
+---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: interact.hide({session, id}).
+---@param args SixMArgs.interact.hide
+---@return boolean
+function msix.interact.hide(args) end
+
+---@class SixMArgs.interact.hide
+---@field session string
+---@field id? string
+
+---Returns: boolean. Whether this player's game can draw prompts. If not, give them a command or a page
+---
+---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: interact.supported({session}).
+---@param args SixMArgs.interact.supported
+---@return boolean
+function msix.interact.supported(args) end
+
+---@class SixMArgs.interact.supported
+---@field session string
+
+---Returns: true, or false when there is no such NPC or nobody's game can show it. A person turns to the player and greets, nods, refuses, says goodbye, or takes and hands over something with a thank you (the player reaches out too, nothing is in their hands). Everyone within 40 m sees the turn. The voice line plays only where the game has one
+---
+---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: interact.react({session, entity, kind = "greet"|"nod"|"refuse"|"handover"|"bye"}).
+---@param args SixMArgs.interact.react
+---@return boolean
+function msix.interact.react(args) end
+
+---@class SixMArgs.interact.react
+---@field session string
+---@field entity integer a shared NPC
+---@field kind "greet"|"nod"|"refuse"|"handover"|"bye" string: greet, nod, refuse, handover or bye
+
+---Returns: string, for example "F4", or nil when the page has no key or it is not known yet. The key that opens one of your server's pages on this player's PC. It can differ between players, so ask for it before you name a key in a text. Known a second or two after the player got the page. nil with an older launcher
+---
+---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: interact.page_key({session, page}).
+---@param args SixMArgs.interact.page_key
+---@return string
+function msix.interact.page_key(args) end
+
+---@class SixMArgs.interact.page_key
+---@field session string
+---@field page string the id in the page's manifest.json

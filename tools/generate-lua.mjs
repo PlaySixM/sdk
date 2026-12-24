@@ -188,6 +188,25 @@ const CLASSES = `---@class SixMEventInfo
 ---@field heading number Degrees, clockwise from +Y
 ---@field owner string The session whose game runs it ("0": nobody yet)
 
+---@class SixMNearNpc A pedestrian near a player (msix.npcs.near)
+---@field entity integer
+---@field model string 16 hex digits
+---@field x number
+---@field y number
+---@field z number
+---@field distance number Metres
+
+---@class SixMStreetCar The street car a player drives (msix.npcs.street_car)
+---@field entity integer
+---@field key string The model key
+---@field model string
+---@field parked boolean It was a parked car, not traffic
+---@field x number
+---@field y number
+---@field z number
+---@field heading number
+---@field speed number
+
 ---@class SixMProperty
 ---@field property_id string
 ---@field kind string
@@ -225,6 +244,9 @@ const RETURNS = {
   "msix.players.game_wallet": "SixMGameWallet?", "msix.menu.get_policy": "SixMMenuPolicy?", "msix.menu.set_policy": "SixMMenuPolicy",
   "msix.combat.raise_wanted": "boolean", "msix.npcs.sites": "SixMNpcSite[]", "msix.npcs.list": "SixMNpc[]", "msix.npcs.spawn": "integer",
   "msix.npcs.set_state": "boolean", "msix.npcs.remove": "boolean",
+  "msix.npcs.near": "SixMNearNpc[]", "msix.npcs.street_car": "SixMStreetCar?", "msix.npcs.take_car": "boolean",
+  "msix.sound.play": "integer", "msix.robbery_world.reset": "integer", "msix.appearance.entitlements": "string[]",
+  "msix.appearance.preview.get": "table?", "msix.property.expire_rentals": "string[]", "msix.property.instance_id": "string",
 };
 for (const n of ["transfer", "deposit", "withdraw", "grant", "take"]) RETURNS[`msix.economy.${n}`] = "SixMTransfer";
 for (const n of ["purchase", "sell", "rent"]) RETURNS[`msix.property.${n}`] = "SixMTransfer";
@@ -233,7 +255,12 @@ const ARGS = {"msix.ui.emit to": `string|string[]|"all"`, "msix.http.request hea
               "msix.looks.people models": "string[]", "msix.store.set_many entries": "table<string, any>",
               "msix.store.delete_many keys": "string[]", "msix.shops.define listings": "{def_id: string, price: integer, stock: integer?}[]",
               "msix.menu.set_policy policy": "SixMMenuPolicyChange",
-              "msix.npcs.set_state state": `"normal"|"hands_up"|"cower"|"flee"|"dead"`};
+              "msix.npcs.set_state state": `"normal"|"hands_up"|"cower"|"flee"|"dead"`,
+              "msix.interact.show options": "{id: string, label: string}[]", "msix.interact.show models": "string[]",
+              "msix.interact.show vehicle": `boolean|"only"`, "msix.interact.react kind": `"greet"|"nod"|"refuse"|"handover"|"bye"`,
+              "msix.sound.play to": `string|string[]|"all"|"near"`, "msix.robbery_world.state site": "integer|string",
+              "msix.robbery_world.reset site": "integer|string", "msix.robbery_world.hold site": "integer|string",
+              "msix.appearance.preview.begin base": "string|table"};
 
 const strip = d => d.replace(/\s*\([^()]*\)\s*$/, "").trim();
 export const optional = d => /^\S+\?/.test(d) || /\?$/.test(strip(d)) || /\(or [^)]*\)/.test(d);

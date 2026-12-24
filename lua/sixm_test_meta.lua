@@ -98,7 +98,8 @@ function Server:try_command(name, args, invoker) end
 ---A server event, delivered with everything the resource emits in response. Any name, session.* included.
 ---@param event string
 ---@param payload? table
-function Server:emit(event, payload) end
+---@param source? string Another resource's id: the event then comes from it (info.source), as its msix.emit would send it (0.2.46)
+function Server:emit(event, payload, source) end
 
 ---Moves the clock forward; due timers fire in order.
 ---@param ms integer
