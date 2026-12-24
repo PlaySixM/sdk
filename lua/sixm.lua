@@ -2392,7 +2392,7 @@ function msix.npcs.spawn(args) end
 ---@class SixMArgs.npcs.spawn
 ---@field site string a [[population.sites]] name; the site must be active: a player within its radius
 ---@field model string 16 hex digits, or a creator model name such as s_m_x_aa_securityguardbank_00
----@field outfit? integer 0-4095; default: a random outfit of the model
+---@field outfit? integer 0-4095; default: a random outfit of the model; while it snows, a warm one if the model has any
 ---@field x number
 ---@field y number
 ---@field z number
