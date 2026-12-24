@@ -2875,3 +2875,15 @@ function msix.interact.react(args) end
 ---@field session string
 ---@field entity integer a shared NPC
 ---@field kind "greet"|"nod"|"refuse"|"handover"|"bye" string: greet, nod, refuse, handover or bye
+
+---Returns: string, for example "F4", or nil when the page has no key or it is not known yet. The key that opens one of your server's pages on this player's PC. It can differ between players, so ask for it before you name a key in a text. Known a second or two after the player got the page. nil with an older launcher
+---
+---Permission: `sixm.interact` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
+---Raises: interact.page_key({session, page}).
+---@param args SixMArgs.interact.page_key
+---@return string
+function msix.interact.page_key(args) end
+
+---@class SixMArgs.interact.page_key
+---@field session string
+---@field page string the id in the page's manifest.json

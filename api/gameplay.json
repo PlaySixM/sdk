@@ -2743,6 +2743,20 @@
       "errors": [
         "interact.react({session, entity, kind = \"greet\"|\"nod\"|\"refuse\"|\"handover\"|\"bye\"})"
       ]
+    },
+    {
+      "name": "msix.interact.page_key",
+      "permission": "sixm.interact",
+      "input": {
+        "session": "string",
+        "page": "string (the id in the page's manifest.json)"
+      },
+      "returns": "string, for example \"F4\", or nil when the page has no key or it is not known yet. The key that opens one of your server's pages on this player's PC. It can differ between players, so ask for it before you name a key in a text. Known a second or two after the player got the page. nil with an older launcher",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "interact.page_key({session, page})"
+      ]
     }
   ]
 }

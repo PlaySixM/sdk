@@ -101,7 +101,7 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 
 ### New in 0.2.46
 
-- **Press E:** `msix.interact.show`, `hide`, `supported` and `react` (permission `sixm.interact`) and the event `interact.used`: a prompt with one to four choices at a person, another player, a place or an object. `show` answers `false` for a player with an older launcher, so keep a command too. Guide: [Press E](https://github.com/PlaySixM/docs/blob/main/developers/press-e.md).
+- **Press E:** `msix.interact.show`, `hide`, `supported` and `react` (permission `sixm.interact`) and the event `interact.used`: a prompt with one to four choices at a person, another player, a place or an object. `show` answers `false` for a player with an older launcher, so keep a command too. `msix.interact.page_key` tells which key opens your page on a player's PC. Guide: [Press E](https://github.com/PlaySixM/docs/blob/main/developers/press-e.md).
 - **People and cars on the street:** `msix.npcs.near{session, radius}`, `msix.npcs.street_car{session}` and `msix.npcs.take_car{session, entity}` (permission `sixm.npcs`).
 - **Client options for one player:** `msix.players.set_client_options(session, options | nil)` (permission `sixm.players.client`).
 - **Texts and animations** by event, without a permission: `online.messages.send`, `online.social.play`. Guide: [Reach your players](https://github.com/PlaySixM/docs/blob/main/developers/reach-players.md).
