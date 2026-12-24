@@ -395,6 +395,19 @@
         "rise",
         "outcome"
       ]
+    },
+    {
+      "name": "interact.used",
+      "source": "server (msix.interact): a player pressed the key of a prompt a resource shows them, after the server checked it: the prompt is still shown, the option exists and the player is close (0.2.46). Every resource hears it: keep only info.source == \"host\" and resource == msix.resource.id. entity: the NPC, or player: the other player, when the prompt sits on one; unchecked = true for a prompt on object models, whose place the server cannot check",
+      "fields": [
+        "session",
+        "id",
+        "option",
+        "resource",
+        "entity?",
+        "player?",
+        "unchecked?"
+      ]
     }
   ]
 }

@@ -1198,6 +1198,80 @@
       "errors": []
     },
     {
+      "name": "msix.characters.retire",
+      "permission": "characters.manage",
+      "input": {
+        "account_id": "string",
+        "character_id": "string"
+      },
+      "returns": "true. Removes a character for good. The player must not be playing it.",
+      "status": "alpha server contract",
+      "errors": [
+        "in-use: the character is in a session",
+        "not-owner:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.find",
+      "permission": "characters.lookup",
+      "input": {
+        "query": "string",
+        "limit": "integer? 1-20"
+      },
+      "returns": "array of {character_id, name}. Active characters whose name equals or starts with query (ids and names only).",
+      "status": "alpha server contract",
+      "errors": [
+        "limit must be 1-20"
+      ]
+    },
+    {
+      "name": "msix.characters.set_appearance",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "appearance": "table"
+      },
+      "returns": "true. Replaces the character's look after checking it.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "unsupported:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.characters.set_metadata",
+      "permission": "characters.manage",
+      "input": {
+        "character_id": "string",
+        "metadata": "table"
+      },
+      "returns": "true. Replaces the free table a character carries.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.characters.capabilities",
+      "permission": "characters.read",
+      "input": {},
+      "returns": "table. What looks this server accepts (the old, schema 1 form).",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.characters.validate_appearance",
+      "permission": "characters.read",
+      "input": {
+        "appearance": "table"
+      },
+      "returns": "{ok = true} or {ok = false, error}. Checks an appearance without saving it.",
+      "status": "alpha server contract"
+    },
+    {
       "name": "msix.economy.balance",
       "permission": "economy.read",
       "input": {
@@ -1358,6 +1432,21 @@
       "returns": "array of {code, name, max_balance, max_transaction}",
       "status": "alpha server contract",
       "errors": []
+    },
+    {
+      "name": "msix.economy.define_currency",
+      "permission": "gameplay.define",
+      "input": {
+        "code": "string",
+        "name": "string?",
+        "max_balance": "integer?",
+        "max_transaction": "integer?"
+      },
+      "returns": "true. Defines or updates a currency.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:"
+      ]
     },
     {
       "name": "msix.inventory.definitions",
@@ -1744,6 +1833,130 @@
       ]
     },
     {
+      "name": "msix.property.instance_id",
+      "permission": "property.read",
+      "input": {
+        "character_id": "string",
+        "property_id": "string"
+      },
+      "returns": "string. The name of the private copy of the interior this character would enter.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.property.offers",
+      "permission": "property.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "array of {offer_id, property_id, seller_id, buyer_id, price, expires_at}. Open sale offers to or from a character.",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.property.access_list",
+      "permission": "property.read",
+      "input": {
+        "character_id": "string",
+        "property_id": "string"
+      },
+      "returns": "array of {character_id, name, level, granted_by, expires_at}. Who was given access. Only managers and above may ask.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.offer_sale",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "buyer_id": "string",
+        "price": "integer (cents)",
+        "valid_s": "integer? (default 3600)"
+      },
+      "returns": "{offer_id, property_id, seller_id, buyer_id, price, expires_at}. The owner offers the property to another character.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.accept_offer",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "offer_id": "string",
+        "payment": "string? (cash or bank, default bank)",
+        "request_key": "string? 1-128"
+      },
+      "returns": "{transaction_id, from_balance, to_balance, replayed}. The buyer accepts an offer.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:",
+        "insufficient-funds:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.cancel_offer",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "offer_id": "string"
+      },
+      "returns": "true. The seller or buyer cancels an offer.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.expire_rentals",
+      "permission": "property.manage",
+      "input": {},
+      "returns": "array of property id. Ends every rental whose time is up and returns their ids.",
+      "status": "alpha server contract"
+    },
+    {
+      "name": "msix.property.add_co_owner",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "co_owner_id": "string"
+      },
+      "returns": "true. The owner adds a co-owner.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
+      "name": "msix.property.remove_co_owner",
+      "permission": "property.manage",
+      "input": {
+        "character_id": "string",
+        "property_id": "string",
+        "co_owner_id": "string"
+      },
+      "returns": "true. The owner removes a co-owner.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-owner:",
+        "not-found:",
+        "no-session:"
+      ]
+    },
+    {
       "name": "msix.online.realm",
       "permission": "none",
       "input": {},
@@ -1798,6 +2011,36 @@
       "since": "0.2.43",
       "errors": [
         "players.game_wallet(session)"
+      ]
+    },
+    {
+      "name": "msix.players.set_client_options",
+      "permission": "sixm.players.client",
+      "args": "positional",
+      "input": {
+        "session": "string",
+        "options": "table? ({world = {wanted_level = false, ...}}: any of the [client.world] options; nil gives the server's own back)"
+      },
+      "returns": "true. Changes the [client.world] options for one player, for example no wanted level for police on duty. It lasts until they leave; nil gives the server's options back. The player needs the 0.2.46 launcher or newer. An older one ignores it.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "invalid_argument: players.set_client_options: unknown option or a value of the wrong type",
+        "not-found: the session is not playing"
+      ]
+    },
+    {
+      "name": "msix.players.revive",
+      "permission": "vitals.manage",
+      "input": {
+        "character_id": "string",
+        "health": "integer 1-max"
+      },
+      "returns": "vitals. Gets a downed character up again. It exists only on servers with [vitals] on_death = \"downed\".",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid:",
+        "not-found:"
       ]
     },
     {
@@ -1940,6 +2183,565 @@
       "errors": [
         "population is off ([population] enabled = false)",
         "npcs.remove({entity = id})"
+      ]
+    },
+    {
+      "name": "msix.npcs.near",
+      "permission": "sixm.npcs",
+      "input": {
+        "session": "string",
+        "radius": "number (1-30 metres)"
+      },
+      "returns": "array of at most 8 {entity, model, x, y, z, distance}; model is 16 hex digits. The people on the street close to a player, nearest first. Only calm, living ones that every player sees. Needs [population] with pedestrians. NPCs who fight, flee or lie dead are left out.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "population is off ([population] enabled = false)",
+        "npcs.near({session, radius = 1-30})"
+      ]
+    },
+    {
+      "name": "msix.npcs.street_car",
+      "permission": "sixm.npcs",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{entity, key, model, parked, x, y, z, heading, speed}, or nil when they drive no street car. model is the name in the vehicle catalogue, \"\" when it is not in it; key is 16 hex digits; speed is in metres per second. The street car a player is driving now: traffic or a parked car, never a car from a garage or a script. Only for the driver. Needs [population] with traffic or parked cars.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "population is off ([population] enabled = false)",
+        "npcs.street_car({session})"
+      ]
+    },
+    {
+      "name": "msix.npcs.take_car",
+      "permission": "sixm.npcs",
+      "input": {
+        "session": "string",
+        "entity": "integer (from npcs.street_car)"
+      },
+      "returns": "true once; false when this player does not drive that car, or it was taken before. Pay only on true. Takes the street car a player is driving, for example because they sold it. It disappears for everyone when nobody sits in it any more.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "population is off ([population] enabled = false)",
+        "npcs.take_car({session, entity})"
+      ]
+    },
+    {
+      "name": "msix.accounts.get",
+      "permission": "accounts.resolve",
+      "input": {
+        "account_id": "string"
+      },
+      "returns": "{account_id, identity, display_name}. An account's id, identity and display name.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found:"
+      ]
+    },
+    {
+      "name": "msix.appearance.catalogue",
+      "permission": "appearance.read",
+      "input": {},
+      "returns": "{etag, runtime, models [{id, label, archetype, support, parameters (count), slots, presets}], items (count)}. The people and clothes this server knows.",
+      "status": "alpha server contract",
+      "errors": [
+        "unsupported (no catalogue)"
+      ]
+    },
+    {
+      "name": "msix.appearance.model",
+      "permission": "appearance.read",
+      "input": {
+        "model": "string"
+      },
+      "returns": "model. What can be changed on one person, and in which range.",
+      "status": "alpha server contract",
+      "errors": [
+        "unsupported",
+        "not-found"
+      ]
+    },
+    {
+      "name": "msix.appearance.items",
+      "permission": "appearance.read",
+      "input": {
+        "model": "string?",
+        "slot": "string?",
+        "tag": "string?",
+        "character_id": "string?",
+        "offset": "integer? >= 0",
+        "limit": "integer? 1-100 (50)"
+      },
+      "returns": "{items [item], total, offset}; planned items are left out. Items filtered by model, slot and tag, paged (offset, limit 1-100); with character_id each has allowed.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "not-found",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "msix.appearance.item",
+      "permission": "appearance.read",
+      "input": {
+        "item_id": "string"
+      },
+      "returns": "item. One item: slot, label, models, variants, tints, tags, requires, conflicts, covers, support, price.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "msix.appearance.default",
+      "permission": "appearance.read",
+      "input": {
+        "model": "string"
+      },
+      "returns": "{appearance, resolved}. A person's starting look.",
+      "status": "alpha server contract",
+      "errors": [
+        "unsupported"
+      ]
+    },
+    {
+      "name": "msix.appearance.validate",
+      "permission": "appearance.read",
+      "input": {
+        "appearance": "table (an appearance)"
+      },
+      "returns": "{ok = true, resolved} or {ok = false, error, reason}. Checks a look without saving it.",
+      "status": "alpha server contract",
+      "errors": [
+        "unsupported (no catalogue)"
+      ]
+    },
+    {
+      "name": "msix.appearance.migrate",
+      "permission": "appearance.read",
+      "input": {
+        "appearance": "table (a schema 1 appearance)"
+      },
+      "returns": "{appearance, dropped [paths]}. Turns an old (schema 1) look into today's form.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "msix.appearance.get",
+      "permission": "appearance.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "the saved appearance record: {character_id, revision, appearance, resolved}. A character's appearance: {character_id, revision, schema, appearance, resolved, valid, problem}.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found"
+      ]
+    },
+    {
+      "name": "msix.appearance.set",
+      "permission": "appearance.manage",
+      "input": {
+        "character_id": "string",
+        "appearance": "table (an appearance)",
+        "expected_revision": "integer?",
+        "force": "boolean?"
+      },
+      "returns": "the saved appearance record: {character_id, revision, appearance, resolved}. Replaces a character's whole look after checking it. On a server with no [character_appearance] catalogue every msix.appearance function answers \"unsupported\".",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "unsupported",
+        "conflict",
+        "restricted",
+        "stale",
+        "retired",
+        "not-found",
+        "no-session"
+      ]
+    },
+    {
+      "name": "msix.appearance.update",
+      "permission": "appearance.manage",
+      "input": {
+        "character_id": "string",
+        "patch": "table (only what changes)",
+        "expected_revision": "integer?",
+        "force": "boolean?"
+      },
+      "returns": "the saved appearance record: {character_id, revision, appearance, resolved}. Changes only the named parts of a look.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "unsupported",
+        "conflict",
+        "restricted",
+        "stale",
+        "retired",
+        "not-found",
+        "no-session"
+      ]
+    },
+    {
+      "name": "msix.appearance.outfits.save_current",
+      "permission": "appearance.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string 1-32"
+      },
+      "returns": "true. Saves what the character wears (outfit slots and preset) as a named outfit.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "slot-limit",
+        "retired",
+        "not-found",
+        "no-session"
+      ]
+    },
+    {
+      "name": "msix.appearance.outfits.apply",
+      "permission": "appearance.manage",
+      "input": {
+        "character_id": "string",
+        "name": "string",
+        "expected_revision": "integer?",
+        "force": "boolean?"
+      },
+      "returns": "the saved appearance record: {character_id, revision, appearance, resolved}. Applies a saved outfit with the same checks as appearance.set; returns the record.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found",
+        "unsupported",
+        "conflict",
+        "restricted",
+        "stale",
+        "no-session"
+      ]
+    },
+    {
+      "name": "msix.appearance.outfits.wear",
+      "permission": "appearance.manage",
+      "input": {
+        "character_id": "string",
+        "outfit": "table (an outfit)",
+        "expected_revision": "integer?",
+        "force": "boolean?"
+      },
+      "returns": "the saved appearance record: {character_id, revision, appearance, resolved}. Puts an outfit on without saving it.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "unsupported",
+        "conflict",
+        "restricted",
+        "stale",
+        "no-session"
+      ]
+    },
+    {
+      "name": "msix.appearance.entitlements",
+      "permission": "appearance.read",
+      "input": {
+        "character_id": "string"
+      },
+      "returns": "array of tags. The tags that let a character wear restricted pieces.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found"
+      ]
+    },
+    {
+      "name": "msix.appearance.may_wear",
+      "permission": "appearance.read",
+      "input": {
+        "character_id": "string",
+        "item_id": "string"
+      },
+      "returns": "boolean. Whether a character may wear a piece.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "msix.appearance.grant",
+      "permission": "appearance.admin",
+      "input": {
+        "character_id": "string",
+        "tag": "string 1-64 (a-z 0-9 . _ - :)"
+      },
+      "returns": "true (also when already held). Gives a character such a tag, for example \"police\".",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "not-found",
+        "capacity"
+      ]
+    },
+    {
+      "name": "msix.appearance.revoke",
+      "permission": "appearance.admin",
+      "input": {
+        "character_id": "string",
+        "tag": "string"
+      },
+      "returns": "true. Takes a tag away.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found"
+      ]
+    },
+    {
+      "name": "msix.appearance.preview.begin",
+      "permission": "appearance.manage",
+      "input": {
+        "owner": "string 1-128 (the session id in SixM)",
+        "character_id": "string? (absent: a draft)",
+        "base": "string or table? (a model id or an appearance; required for a draft)"
+      },
+      "returns": "preview. Starts trying looks on without saving anything.",
+      "status": "alpha server contract",
+      "errors": [
+        "invalid",
+        "unsupported",
+        "not-found",
+        "capacity"
+      ]
+    },
+    {
+      "name": "msix.appearance.preview.update",
+      "permission": "appearance.manage",
+      "input": {
+        "preview_id": "string",
+        "patch": "table? (only what changes)",
+        "appearance": "table? (replaces the whole appearance)"
+      },
+      "returns": "preview. Changes the look being tried on.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found",
+        "invalid",
+        "unsupported",
+        "conflict"
+      ]
+    },
+    {
+      "name": "msix.appearance.preview.view",
+      "permission": "appearance.manage",
+      "input": {
+        "preview_id": "string",
+        "camera": "string?",
+        "heading": "number? 0-360",
+        "lighting": "string?"
+      },
+      "returns": "preview. Turns the preview or changes its camera.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found",
+        "invalid",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "msix.appearance.preview.get",
+      "permission": "appearance.read",
+      "input": {
+        "preview_id": "string? (or give owner instead)",
+        "owner": "string? (the session the preview was begun for)"
+      },
+      "returns": "preview (nil for an owner without one). The preview a player has open.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found"
+      ]
+    },
+    {
+      "name": "msix.appearance.preview.commit",
+      "permission": "appearance.manage",
+      "input": {
+        "preview_id": "string",
+        "force": "boolean?"
+      },
+      "returns": "the saved appearance record: {character_id, revision, appearance, resolved}. Saves the look being tried on.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found",
+        "unavailable (draft)",
+        "stale",
+        "restricted",
+        "no-session"
+      ]
+    },
+    {
+      "name": "msix.appearance.preview.cancel",
+      "permission": "appearance.manage",
+      "input": {
+        "preview_id": "string"
+      },
+      "returns": "true. Ends the preview and keeps the old look.",
+      "status": "alpha server contract",
+      "errors": [
+        "not-found"
+      ]
+    },
+    {
+      "name": "msix.sound.play",
+      "permission": "sixm.sound",
+      "input": {
+        "name": "string (the file's path in the stream folder without .opus)",
+        "to": "string or array (a session, a list of sessions, \"all\" or \"near\")",
+        "at": "table? ({x, y, z}; needed with \"near\")",
+        "range": "number? 1-200 (metres)",
+        "volume": "number? 0-1",
+        "loop": "boolean?"
+      },
+      "returns": "the sound's id. Plays a sound from this resource's stream folder for one player, several, everyone or everyone near a place. The server part works. Hearing it in the game has not been verified by us yet.",
+      "status": "experimental server contract",
+      "errors": [
+        "unavailable: server content is off (gameplay.toml [stream] enabled)",
+        "not-found: <resource> sends no sound \"<name>\" (a .opus file in its stream folder, named by its path without .opus)",
+        "invalid: to = \"near\" needs at",
+        "busy: at most 10 sounds every 5 seconds per resource"
+      ]
+    },
+    {
+      "name": "msix.sound.move",
+      "permission": "sixm.sound",
+      "input": {
+        "id": "integer",
+        "at": "table ({x, y, z})"
+      },
+      "returns": "true, or false when the sound is not playing. Moves a playing sound of this resource.",
+      "status": "experimental server contract",
+      "errors": [
+        "invalid: at is {x = .., y = .., z = ..}"
+      ]
+    },
+    {
+      "name": "msix.sound.stop",
+      "permission": "sixm.sound",
+      "input": {
+        "id": "integer"
+      },
+      "returns": "true, or false when the sound is not playing. Stops a sound of this resource for everyone who hears it.",
+      "status": "experimental server contract"
+    },
+    {
+      "name": "msix.robbery_world.state",
+      "permission": "sixm.robbery_world",
+      "input": {
+        "site": "number or hex string (the place)",
+        "instance": "string?"
+      },
+      "returns": "array of {kind, model, flags, value, x, y, z, instance}; empty when robbery world state is off. What players broke, opened or took at a robbery place.",
+      "status": "experimental server contract"
+    },
+    {
+      "name": "msix.robbery_world.reset",
+      "permission": "sixm.robbery_world",
+      "input": {
+        "site": "number or hex string (0: every place)",
+        "instance": "string?"
+      },
+      "returns": "how many places were put back. Puts a robbed place back as it was for every player.",
+      "status": "experimental server contract"
+    },
+    {
+      "name": "msix.robbery_world.hold",
+      "permission": "sixm.robbery_world",
+      "input": {
+        "site": "number or hex string (the place)",
+        "instance": "string?",
+        "ms": "number (0 to 30 days; 0 ends it)"
+      },
+      "returns": "true, or false when robbery world state is off. Keeps a robbed place as it is for a time, so it does not reset by itself.",
+      "status": "experimental server contract"
+    },
+    {
+      "name": "msix.robbery_world.client",
+      "permission": "sixm.robbery_world",
+      "input": {
+        "session": "string"
+      },
+      "returns": "boolean. Whether this player's game reports what it changes at a robbery place.",
+      "status": "experimental server contract"
+    },
+    {
+      "name": "msix.interact.show",
+      "permission": "sixm.interact",
+      "input": {
+        "session": "string",
+        "id": "string (1-64 of a-z A-Z 0-9 _ . : -)",
+        "options": "list of 1-4 {id, label} (a label is at most 40 bytes; the keys are E, G, B and M)",
+        "title": "string? (at most 40 bytes)",
+        "entity": "integer? (a shared NPC, from npcs.near or npcs.list)",
+        "player": "string? (another player's session)",
+        "x": "number? (with y and z: a place)",
+        "y": "number?",
+        "z": "number?",
+        "models": "list of 1-8 object model names?",
+        "radius": "number? 0.5-60 (metres, default 2.2; at most 10 for entity, player and models)",
+        "height": "number? 0.5-20 (metres above or below, default 2.5)",
+        "vehicle": "false, true or \"only\"? (false: on foot only, the default; true: also in a vehicle; \"only\": only in one)"
+      },
+      "returns": "true, or false when the player's launcher is too old, or the player or the target is not in the world (yet). Shows a player the press-E prompt at a person, another player, a place or an object. The same id again changes it in place. The press comes back as the event interact.used {session, id, option, resource}. The prompt goes away by itself when the NPC is gone, the player changes character or your resource stops.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "interact.show: exactly one of entity, player, x y z, or models is needed",
+        "interact.show: options is a list of 1 to 4 {id, label}",
+        "interact.show: limit: a player has at most 16 prompts"
+      ]
+    },
+    {
+      "name": "msix.interact.hide",
+      "permission": "sixm.interact",
+      "input": {
+        "session": "string",
+        "id": "string?"
+      },
+      "returns": "true when it was shown. Takes a prompt away. Without an id: every prompt of this resource for that player.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "interact.hide({session, id})"
+      ]
+    },
+    {
+      "name": "msix.interact.supported",
+      "permission": "sixm.interact",
+      "input": {
+        "session": "string"
+      },
+      "returns": "boolean. Whether this player's game can draw prompts. If not, give them a command or a page.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "interact.supported({session})"
+      ]
+    },
+    {
+      "name": "msix.interact.react",
+      "permission": "sixm.interact",
+      "input": {
+        "session": "string",
+        "entity": "integer (a shared NPC)",
+        "kind": "string: greet, nod, refuse, handover or bye"
+      },
+      "returns": "true, or false when there is no such NPC or nobody's game can show it. A person turns to the player and greets, nods, refuses, says thanks or says goodbye. Everyone within 40 m sees it. The voice line plays only where the game has one.",
+      "status": "experimental server contract",
+      "since": "0.2.46",
+      "errors": [
+        "interact.react({session, entity, kind = \"greet\"|\"nod\"|\"refuse\"|\"handover\"|\"bye\"})"
       ]
     }
   ]

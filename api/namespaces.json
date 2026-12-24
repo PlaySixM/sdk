@@ -182,7 +182,42 @@
       "title": "Shared NPCs (experimental)",
       "summary": "The NPCs of [[population.sites]] places (bank tellers and guards, soldiers at a base) that every player sees the same: list them, set a state every game applies (hands up, cower, flee), add and remove extra NPCs while a site is active. Needs [population] enabled = true; not yet played in game.",
       "guide": "developers/shared-world.md",
-      "example": "-- A holdup: the bank's staff put their hands up for every player.\nfor _, npc in ipairs(msix.npcs.list{site = \"bank_downtown\"}) do\n  msix.npcs.set_state{entity = npc.entity, state = \"hands_up\"}\nend\n-- A guard at the door while the site is active.\nlocal guard = msix.npcs.spawn{site = \"bank_downtown\", model = \"s_m_x_aa_securityguardbank_00\",\n  x = 120.5, y = -340.2, z = 12.0, heading = 90, behaviour = \"guard\"}"
+      "example": "-- A holdup: the bank's staff put their hands up for every player.\nfor _, npc in ipairs(msix.npcs.list{site = \"bank_downtown\"}) do\n  msix.npcs.set_state{entity = npc.entity, state = \"hands_up\"}\nend\n-- A guard at the door while the site is active.\nlocal guard = msix.npcs.spawn{site = \"bank_downtown\", model = \"s_m_x_aa_securityguardbank_00\",\n  x = 120.5, y = -340.2, z = 12.0, heading = 90, behaviour = \"guard\"}\n\n-- From 0.2.46: the people around one player, and the street car they drive.\nfor _, npc in ipairs(msix.npcs.near({session = session, radius = 8})) do\n  msix.log.info(npc.entity, npc.distance)\nend\nlocal car = msix.npcs.street_car({session = session})\nif car and msix.npcs.take_car({session = session, entity = car.entity}) then msix.log.info(\"sold\", car.model) end"
+    },
+    {
+      "name": "msix.interact",
+      "title": "Press E prompts",
+      "summary": "A prompt at a person, another player, a place or an object, and what people do when spoken to. The press arrives as the event interact.used.",
+      "guide": "developers/press-e.md",
+      "example": "msix.interact.show({session = session, id = \"door\", x = -30, y = 45, z = 2.8, title = \"Back door\",\n  options = {{id = \"open\", label = \"Open\"}}})\nmsix.on(\"interact.used\", function(e, info)\n  if info.source ~= \"host\" or e.resource ~= msix.resource.id then return end\n  msix.players.notify({session = e.session, text = \"It is locked.\"})\nend)"
+    },
+    {
+      "name": "msix.accounts",
+      "title": "Accounts",
+      "summary": "The SixM account behind a character or a session.",
+      "guide": "developers/api-reference.md",
+      "example": "local info = msix.session.get({session = session})\nlocal account = msix.accounts.get({account_id = info.account_id})\nmsix.log.info(account.display_name, account.identity)"
+    },
+    {
+      "name": "msix.appearance",
+      "title": "Appearance",
+      "summary": "A character's look: read it, change it, dress it in outfits, and preview it before saving. Needs a [character_appearance] catalogue in gameplay.toml; without one every function answers \"unsupported\".",
+      "guide": "developers/api-reference.md",
+      "example": "local record = msix.appearance.get({character_id = character})\nmsix.appearance.outfits.save_current({character_id = character, name = \"work\"})\nmsix.log.info(\"revision\", record.revision)"
+    },
+    {
+      "name": "msix.sound",
+      "title": "Sounds (experimental)",
+      "summary": "Play a sound from this resource's stream folder for one player, everyone, or everyone near a place. Hearing it in the game has not been verified yet.",
+      "guide": "developers/client-content.md",
+      "example": "local id = msix.sound.play({name = \"bell\", to = \"near\", at = {x = 10, y = 20, z = 3}, range = 40})\nmsix.timer.after(5000, function() msix.sound.stop({id = id}) end)"
+    },
+    {
+      "name": "msix.robbery_world",
+      "title": "Robbery places (experimental)",
+      "summary": "The shared state of the game's own robbery places: what is broken, open or taken.",
+      "guide": "developers/shared-world.md",
+      "example": "for _, thing in ipairs(msix.robbery_world.state({site = site})) do\n  msix.log.info(thing.kind, thing.flags)\nend\nmsix.robbery_world.reset({site = site})   -- everything whole again"
     }
   ]
 }
