@@ -2079,7 +2079,7 @@
       "input": {
         "session": "string",
         "level": "integer 1-5",
-        "label": "string? (at most 48 bytes; the game shows \"Wanted: you are with <label>\")"
+        "label": "string? (at most 48 bytes; the game shows \"Wanted: <label>\", up to 0.2.46 \"Wanted: you are with <label>\")"
       },
       "returns": "true when the player has at least that wanted level now (a shared level: the game raises its stars and, with [population.police], the server's police come); false when [combat] is off or the player is not playing. Never lowers a level; it is lost like any shared level (sixm.wanted.changed level 0, reason escaped) and never spreads to passengers",
       "status": "alpha server contract",
@@ -2758,6 +2758,129 @@
       "since": "0.2.46",
       "errors": [
         "interact.page_key({session, page})"
+      ]
+    },
+    {
+      "name": "msix.powers.grant",
+      "permission": "sixm.powers",
+      "input": {
+        "session": "string",
+        "powers": "list of \"flight\", \"jump\", \"strength\", \"heat_vision\"",
+        "look": "string? (\"none\", \"sky\", \"ember\", \"storm\": the trail behind a flyer)",
+        "flight_mps": "number? 5-80 (top speed with the boost, in metres a second; default: [powers] flight_mps)",
+        "jump_m": "number? 2-60 (height of a super jump; default: [powers] jump_m)"
+      },
+      "returns": "true, or false when [powers] is off on this server, the player's launcher is older than 0.2.47, or they are not in the world yet: grant on session.character_activated. Gives the player these powers in place of what your resource gave them before. Several resources may give powers: the player has all of them, the higher numbers and the newest look. A power that [powers] allow leaves out stays off. A grant ends when the character stops playing or your resource stops",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "powers.grant({session, powers, look, flight_mps, jump_m})",
+        "powers.grant: powers is a list of \"flight\", \"jump\", \"strength\", \"heat_vision\""
+      ]
+    },
+    {
+      "name": "msix.powers.revoke",
+      "permission": "sixm.powers",
+      "input": {
+        "session": "string",
+        "powers": "list of \"flight\", \"jump\", \"strength\", \"heat_vision\" (optional; left out: everything your resource gave)?"
+      },
+      "returns": "true when your resource had given some. A player in the air is brought down, not dropped",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "powers.revoke({session, powers})"
+      ]
+    },
+    {
+      "name": "msix.powers.get",
+      "permission": "sixm.powers",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{powers, look, flight_mps, jump_m}: what the player has now, from every resource and from [powers] everyone",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "powers.get({session})"
+      ]
+    },
+    {
+      "name": "msix.powers.supported",
+      "permission": "sixm.powers",
+      "input": {
+        "session": "string"
+      },
+      "returns": "boolean. Whether this player can have powers: [powers] is on and their launcher is 0.2.47 or newer",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "powers.supported({session})"
+      ]
+    },
+    {
+      "name": "msix.powers.enabled",
+      "permission": "sixm.powers",
+      "input": {},
+      "returns": "boolean. Whether [powers] enabled = true on this server",
+      "status": "experimental server contract",
+      "since": "0.2.47"
+    },
+    {
+      "name": "msix.hoverbike.enabled",
+      "permission": "sixm.hoverbike",
+      "input": {},
+      "returns": "boolean. Whether [hoverbike] enabled = true on this server",
+      "status": "experimental server contract",
+      "since": "0.2.47"
+    },
+    {
+      "name": "msix.hoverbike.spawn",
+      "permission": "sixm.hoverbike",
+      "input": {
+        "character_id": "string",
+        "location": "{x, y, z, heading, world}",
+        "idle_despawn_s": "integer 0-86400?",
+        "replace": "vehicle id?",
+        "generation": "decimal string? (with replace)",
+        "bound": "boolean? (default true): false keeps the bike when its character stops playing"
+      },
+      "returns": "{vehicle_id, generation}: a hoverbike with the character on it, like msix.vehicles.spawn_driven. Then it is a vehicle like any other: msix.vehicles.get, despawn, leave",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "off: [hoverbike] enabled is not true in gameplay.toml",
+        "limit: no more hoverbikes on this server now",
+        "occupied: previous car still has occupants",
+        "stale: previous car not owned by this resource and character"
+      ]
+    },
+    {
+      "name": "msix.hoverbike.status",
+      "permission": "sixm.hoverbike",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{entity, rockets, flares} of the hoverbike the player rides, or nil when they ride none",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "hoverbike.status({session})"
+      ]
+    },
+    {
+      "name": "msix.hoverbike.refill",
+      "permission": "sixm.hoverbike",
+      "input": {
+        "session": "string",
+        "rockets": "integer? 0-200 (left out: full)",
+        "flares": "integer? 0-200 (left out: full)"
+      },
+      "returns": "true; false when hoverbikes are off or the player is not in the world. Sets how many rockets and flares the player has left",
+      "status": "experimental server contract",
+      "since": "0.2.47",
+      "errors": [
+        "hoverbike.refill({session, rockets = 0-200?, flares = 0-200?})"
       ]
     }
   ]

@@ -122,6 +122,19 @@ test("0.2.46 prompts, street people and client options are catalogued and annota
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.ok(kit.includes("function Server:emit(event, payload, source)"));
 });
+test("0.2.47 powers and the hoverbike are catalogued and annotated", async () => {
+  const api = await load("gameplay.json"), events = await load("events.json");
+  const lua = await readFile(new URL("../lua/sixm.lua", import.meta.url), "utf8");
+  for (const [space, names] of Object.entries({powers: ["grant", "revoke", "get", "supported", "enabled"], hoverbike: ["enabled", "spawn", "status", "refill"]}))
+    for (const n of names) {
+      const m = api.methods.find(x=>x.name===`msix.${space}.${n}`);
+      assert.ok(m, `${space}.${n}`); assert.equal(m.permission, `sixm.${space}`); assert.equal(m.since, "0.2.47");
+      assert.ok(lua.includes(`\nfunction msix.${space}.${n}(`), `${space}.${n}`);
+    }
+  for (const e of ["powers.changed", "powers.hit", "hoverbike.fired", "hoverbike.hit"]) assert.ok(events.events.some(x=>x.name===e), e);
+  const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
+  assert.ok(kit.includes("function Server:cut(name, nth)"));
+});
 test("the offline test kit ships with the SDK and runs outside the server", async () => {
   const kit = await readFile(new URL("../lua/sixm_test.lua", import.meta.url), "utf8");
   assert.match(kit, /lua5\.4 sixm_test\.lua/);

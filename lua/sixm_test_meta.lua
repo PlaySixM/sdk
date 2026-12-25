@@ -105,6 +105,13 @@ function Server:emit(event, payload, source) end
 ---@param ms integer
 function Server:advance(ms) end
 
+---The time limit, at a place you choose: the nth call from now on of a function ("economy.grant") or of another resource's
+---export ("online.activities.finish") does its work, then the script's call ends there. pcall does not stop it. (0.2.47)
+---@param name string
+---@param nth? integer Default: 1, the next one
+---@return SixMTestServer
+function Server:cut(name, nth) end
+
 ---Calls a page method as that player's page.
 ---@param method string
 ---@param params? table

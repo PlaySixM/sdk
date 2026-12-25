@@ -408,6 +408,49 @@
         "player?",
         "unchecked?"
       ]
+    },
+    {
+      "name": "powers.changed",
+      "source": "server (msix.powers): a player took off or landed, began or ended a super jump or heat vision, or lifted or let go of something with super strength; power and active say which (0.2.47)",
+      "fields": [
+        "session",
+        "power",
+        "active"
+      ]
+    },
+    {
+      "name": "powers.hit",
+      "source": "server (msix.powers): a player hit something with super strength or heat vision; kind is \"car\", \"person\" or \"player\" (then victim is their session), power is \"strength\" or \"heat_vision\". Heat vision: at most once a second for the same body (0.2.47)",
+      "fields": [
+        "session",
+        "power",
+        "entity",
+        "kind",
+        "victim?"
+      ]
+    },
+    {
+      "name": "hoverbike.fired",
+      "source": "server (msix.hoverbike): a player fired a rocket. target: the vehicle it locked, 0 for a straight rocket; rockets: how many are left (0.2.47)",
+      "fields": [
+        "session",
+        "entity",
+        "target",
+        "rockets"
+      ]
+    },
+    {
+      "name": "hoverbike.hit",
+      "source": "server (msix.hoverbike): a rocket hit someone. session: the shooter; victim: the session of the player who was hit; for the street there is no victim, but kind = \"car\" or \"person\" (0.2.47)",
+      "fields": [
+        "session",
+        "victim?",
+        "entity",
+        "in_vehicle",
+        "damage",
+        "direct",
+        "kind?"
+      ]
     }
   ]
 }

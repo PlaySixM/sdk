@@ -218,6 +218,20 @@
       "summary": "The shared state of the game's own robbery places: what is broken, open or taken.",
       "guide": "developers/shared-world.md",
       "example": "for _, thing in ipairs(msix.robbery_world.state({site = site})) do\n  msix.log.info(thing.kind, thing.flags)\nend\nmsix.robbery_world.reset({site = site})   -- everything whole again"
+    },
+    {
+      "name": "msix.powers",
+      "title": "Superpowers (0.2.47)",
+      "summary": "Flight, super jumps, super strength and heat vision for a player, seen by everyone near. Off unless [powers] enabled = true.",
+      "guide": "developers/powers.md",
+      "example": "-- Everyone can fly and super-jump. gameplay.toml: [powers] enabled = true\nmsix.on(\"session.character_activated\", function(e)\n  local ok = msix.powers.grant({session = e.session, powers = {\"flight\", \"jump\"}, look = \"sky\", flight_mps = 45})\n  if not ok then msix.players.notify({session = e.session, text = \"Flying needs SixM 0.2.47.\", kind = \"info\"}) end\nend)"
+    },
+    {
+      "name": "msix.hoverbike",
+      "title": "Hoverbike (0.2.47)",
+      "summary": "A flying bike with rockets and flares. Off unless [hoverbike] enabled = true.",
+      "guide": "developers/hoverbike.md",
+      "example": "-- Full rockets again, for a player who rides a hoverbike.\nlocal left = msix.hoverbike.status({session = session})\nif left and left.rockets == 0 then\n  msix.hoverbike.refill({session = session})\nend"
     }
   ]
 }
