@@ -257,6 +257,11 @@ msix.exports = {}
 ---@class msix.files
 msix.files = {}
 
+---Hoverbike (0.2.47): A flying bike with rockets and flares. Off unless [hoverbike] enabled = true.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/hoverbike.md)
+---@class msix.hoverbike
+msix.hoverbike = {}
+
 ---Outbound HTTP: Call your own backend (a website, a Node.js API, a Discord bridge) over HTTPS without blocking the server. Only the URLs the server owner allows are reachable; responses come back to the resource that asked. The SixM counterpart of PerformHttpRequest.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/http.md)
 ---@class msix.http
@@ -306,6 +311,11 @@ msix.online = {}
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/commands-and-permissions.md)
 ---@class msix.players
 msix.players = {}
+
+---Superpowers (0.2.47): Flight, super jumps, super strength and heat vision for a player, seen by everyone near. Off unless [powers] enabled = true.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/powers.md)
+---@class msix.powers
+msix.powers = {}
 
 ---Property: Buy, sell and rent properties, and decide who may enter them.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/roleplay.md)
@@ -2337,7 +2347,7 @@ function msix.combat.raise_wanted(args) end
 ---@class SixMArgs.combat.raise_wanted
 ---@field session string
 ---@field level integer 1-5
----@field label? string at most 48 bytes; the game shows "Wanted: you are with <label>"
+---@field label? string at most 48 bytes; the game shows "Wanted: <label>", up to 0.2.46 "Wanted: you are with <label>"
 
 ---Returns: true when the claim is set: for ms milliseconds every rise of the player's game wallet comes to resources as sixm.wallet.rise with outcome claimed and is never credited as NPC loot (renew it while it applies; online.robberies renews it every tick for a crew member inside a place being robbed); false when [combat] is off or the player is not playing. It pays nothing by itself: the resource decides what a rise is worth
 ---
@@ -2887,3 +2897,104 @@ function msix.interact.page_key(args) end
 ---@class SixMArgs.interact.page_key
 ---@field session string
 ---@field page string the id in the page's manifest.json
+
+---Returns: true, or false when [powers] is off on this server, the player's launcher is older than 0.2.47, or they are not in the world yet: grant on session.character_activated. Gives the player these powers in place of what your resource gave them before. Several resources may give powers: the player has all of them, the higher numbers and the newest look. A power that [powers] allow leaves out stays off. A grant ends when the character stops playing or your resource stops
+---
+---Permission: `sixm.powers` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: powers.grant({session, powers, look, flight_mps, jump_m}); powers.grant: powers is a list of "flight", "jump", "strength", "heat_vision".
+---@param args SixMArgs.powers.grant
+---@return boolean
+function msix.powers.grant(args) end
+
+---@class SixMArgs.powers.grant
+---@field session string
+---@field powers table list of "flight", "jump", "strength", "heat_vision"
+---@field look? string "none", "sky", "ember", "storm": the trail behind a flyer
+---@field flight_mps? number 5-80 (top speed with the boost, in metres a second; default: [powers] flight_mps)
+---@field jump_m? number 2-60 (height of a super jump; default: [powers] jump_m)
+
+---Returns: true when your resource had given some. A player in the air is brought down, not dropped
+---
+---Permission: `sixm.powers` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: powers.revoke({session, powers}).
+---@param args SixMArgs.powers.revoke
+---@return boolean
+function msix.powers.revoke(args) end
+
+---@class SixMArgs.powers.revoke
+---@field session string
+---@field powers? table list of "flight", "jump", "strength", "heat_vision" (optional; left out: everything your resource gave)
+
+---Returns: {powers, look, flight_mps, jump_m}: what the player has now, from every resource and from [powers] everyone
+---
+---Permission: `sixm.powers` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: powers.get({session}).
+---@param args SixMArgs.powers.get
+---@return table
+function msix.powers.get(args) end
+
+---@class SixMArgs.powers.get
+---@field session string
+
+---Returns: boolean. Whether this player can have powers: [powers] is on and their launcher is 0.2.47 or newer
+---
+---Permission: `sixm.powers` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: powers.supported({session}).
+---@param args SixMArgs.powers.supported
+---@return boolean
+function msix.powers.supported(args) end
+
+---@class SixMArgs.powers.supported
+---@field session string
+
+---Returns: boolean. Whether [powers] enabled = true on this server
+---
+---Permission: `sixm.powers` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---@return boolean
+function msix.powers.enabled() end
+
+---Returns: boolean. Whether [hoverbike] enabled = true on this server
+---
+---Permission: `sixm.hoverbike` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---@return boolean
+function msix.hoverbike.enabled() end
+
+---Returns: {vehicle_id, generation}: a hoverbike with the character on it, like msix.vehicles.spawn_driven. Then it is a vehicle like any other: msix.vehicles.get, despawn, leave
+---
+---Permission: `sixm.hoverbike` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: off: [hoverbike] enabled is not true in gameplay.toml; limit: no more hoverbikes on this server now; occupied: previous car still has occupants; stale: previous car not owned by this resource and character.
+---@param args SixMArgs.hoverbike.spawn
+---@return table
+function msix.hoverbike.spawn(args) end
+
+---@class SixMArgs.hoverbike.spawn
+---@field character_id string
+---@field location table {x, y, z, heading, world}
+---@field idle_despawn_s? integer 0-86400
+---@field replace? string vehicle id
+---@field generation? string decimal string? (with replace)
+---@field bound? boolean (default true): false keeps the bike when its character stops playing
+
+---Returns: {entity, rockets, flares} of the hoverbike the player rides, or nil when they ride none
+---
+---Permission: `sixm.hoverbike` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: hoverbike.status({session}).
+---@param args SixMArgs.hoverbike.status
+---@return table
+function msix.hoverbike.status(args) end
+
+---@class SixMArgs.hoverbike.status
+---@field session string
+
+---Returns: true; false when hoverbikes are off or the player is not in the world. Sets how many rockets and flares the player has left
+---
+---Permission: `sixm.hoverbike` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
+---Raises: hoverbike.refill({session, rockets = 0-200?, flares = 0-200?}).
+---@param args SixMArgs.hoverbike.refill
+---@return boolean
+function msix.hoverbike.refill(args) end
+
+---@class SixMArgs.hoverbike.refill
+---@field session string
+---@field rockets? integer 0-200 (left out: full)
+---@field flares? integer 0-200 (left out: full)

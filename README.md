@@ -1,6 +1,6 @@
 # SixM community SDK
 
-This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.46; a server older than 0.2.46 lacks what "New in 0.2.46" below lists, a 0.2.42 server also what "New in 0.2.43" lists, a 0.2.41 server also what "New in 0.2.42" and "New in 0.2.41.7" list (0.2.42 includes the 0.2.41 hotfixes), and a 0.2.40 server what "New in 0.2.41" lists. A running server or game is optional for development.
+This alpha SDK describes the gameplay resource interface and provides a client for the host-provided UI bridge. It contains the public contract, type hints, a project template and a browser example. It matches SixM 0.2.47; a 0.2.46 server lacks what "New in 0.2.47" below lists, an older one also what "New in 0.2.46" lists, a 0.2.42 server also what "New in 0.2.43" lists, a 0.2.41 server also what "New in 0.2.42" and "New in 0.2.41.7" list (0.2.42 includes the 0.2.41 hotfixes), and a 0.2.40 server what "New in 0.2.41" lists. A running server or game is optional for development.
 
 New here? The [quickstart](https://github.com/PlaySixM/docs/blob/main/developers/quickstart.md) runs your first resource on a local server in about five minutes.
 
@@ -13,9 +13,9 @@ Run `node --test test/*.test.mjs` with Node.js 20 or newer. The [developer guide
 | File | Describes |
 |---|---|
 | `api/core.json` | The core Lua functions every resource has: events, timers, commands, exports, files, logging, time |
-| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, outbound HTTP, pages, creator looks, SixM Online, the F8 menu's policy, combat, shared NPCs, characters, economy, inventory, shops, property, appearance, sounds and press-E prompts, with arguments, result shapes, required permissions and errors |
+| `api/gameplay.json` | The other Lua functions on the server (`msix.*`): sessions, players, world, vehicles, instances, store, outbound HTTP, pages, creator looks, SixM Online, the F8 menu's policy, combat, shared NPCs, characters, economy, inventory, shops, property, appearance, sounds, press-E prompts, superpowers and the hoverbike, with arguments, result shapes, required permissions and errors |
 | `api/namespaces.json` | One entry per `msix.*` namespace: a summary, its guide and an example |
-| `api/events.json` | Server session, gameplay, HTTP, combat, menu, wallet and press-E events |
+| `api/events.json` | Server session, gameplay, HTTP, combat, menu, wallet, press-E, power and hoverbike events |
 | `api/ui.json` | Methods and events available to in-game UI pages: lobby chat, the player list, the HUD wallet, PvP protection and the races list |
 | `api/operators.json` | Server operator roles, their permissions and the commands that manage them |
 | `lua/sixm.lua` | Editor annotations (LuaLS / EmmyLua) for the whole `msix.*` API, generated from `api/*.json` by `tools/generate-lua.mjs` |
@@ -99,6 +99,15 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
 
+### New in 0.2.47
+
+- **Superpowers:** `msix.powers.grant`, `revoke`, `get`, `supported` and `enabled` (permission `sixm.powers`) and the events `powers.changed` and `powers.hit`. Off unless the server has `[powers] enabled = true`. Guide: [Superpowers](https://github.com/PlaySixM/docs/blob/main/developers/powers.md).
+- **Hoverbike:** `msix.hoverbike.enabled`, `spawn`, `status` and `refill` (permission `sixm.hoverbike`) and the events `hoverbike.fired` and `hoverbike.hit`. Off unless the server has `[hoverbike] enabled = true`. Guide: [Hoverbike](https://github.com/PlaySixM/docs/blob/main/developers/hoverbike.md).
+- **One finish for everybody:** `online.activities` 1.5 has `finish_all`: it writes down what everyone gets, then pays one player at a time.
+- **Time limit of a call:** 250 ms of processor time now, not of real time. Waiting for the disk hardly counts.
+- **Test kit:** `s:cut(name, nth)` ends a call at its time limit right after the call you name, so you can test that nobody is paid twice or not at all. `msix.powers.*` and `msix.hoverbike.*` are not emulated: stub them with `s:stub`.
+- **Upgrading:** [Upgrading to 0.2.47](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
+
 ### New in 0.2.46
 
 - **Press E:** `msix.interact.show`, `hide`, `supported` and `react` (permission `sixm.interact`) and the event `interact.used`: a prompt with one to four choices at a person, another player, a place or an object. `show` answers `false` for a player with an older launcher, so keep a command too. `msix.interact.page_key` tells which key opens your page on a player's PC. Guide: [Press E](https://github.com/PlaySixM/docs/blob/main/developers/press-e.md).
@@ -107,7 +116,7 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 - **Texts and animations** by event, without a permission: `online.messages.send`, `online.social.play`. Guide: [Reach your players](https://github.com/PlaySixM/docs/blob/main/developers/reach-players.md).
 - **Test kit:** `s:emit(event, payload, source)` sends an event as another resource would, so you can test your `info.source` check. `msix.interact.*` and the new `msix.npcs.*` are not emulated: stub them with `s:stub("interact.show", fn, "sixm.interact")`.
 - **Catalogue:** functions that servers already had but this list did not are in it now: `msix.appearance.*`, `msix.accounts.get`, `msix.sound.*`, `msix.robbery_world.*`, co-owners and sales between players in `msix.property.*`, and a few more.
-- **Upgrading:** [Upgrading to 0.2.46](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
+- **Upgrading:** [From 0.2.44 to 0.2.46](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md#from-0244-to-0246).
 
 ### New in 0.2.43
 

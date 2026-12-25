@@ -4,7 +4,7 @@
 -- msix.resources.call(<resource id>, <export>, ...) from a resource that lists the resource under
 -- [dependencies]. Exports marked "type resources only" answer only resources listed in that resource's
 -- type_resources (online.activities, online.missions). Guide: https://github.com/PlaySixM/docs/blob/main/developers/sixm-online.md
--- Matches SixM 0.2.46.
+-- Matches SixM 0.2.47.
 
 ---An activity a type resource registers (online.activities "register_type").
 ---@class SixMOnline.ActivityType
@@ -33,6 +33,14 @@
 ---@field rewards? table Cash and RP by finishing position
 ---@field data? any Kept with the instance for the type resource
 ---@field start_when_full? boolean Default true
+
+---One player in online.activities "finish_all" (0.2.47).
+---@class SixMOnline.FinishRow
+---@field character_id string
+---@field time_ms? integer
+---@field place? integer
+---@field cash? integer
+---@field rp? integer
 
 ---What a participant achieved (online.activities "finish").
 ---@class SixMOnline.FinishInfo
@@ -73,6 +81,7 @@
 ---@field join fun(instance_id: string, session: string): any
 ---@field leave fun(session: string, reason?: string): any
 ---@field finish fun(instance_id: string, character_id: string, info?: SixMOnline.FinishInfo): SixMOnline.FinishResult Pays through the ledger once per instance and character
+---@field finish_all fun(instance_id: string, list: SixMOnline.FinishRow[]): true 0.2.47 (online.activities 1.5): everybody's finish at once, and the end of the activity. All are written down first, then paid one at a time; online.activity.ended brings what each was paid
 ---@field start fun(instance_id: string): true Starts the countdown of a lobby early (your own ready step)
 ---@field complete fun(instance_id: string, reason: "finished"|"cancelled"): table
 ---@field instance fun(instance_id: string): SixMOnline.ActivityInstance
