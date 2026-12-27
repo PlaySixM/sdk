@@ -227,6 +227,11 @@ msix.accounts = {}
 ---@class msix.appearance
 msix.appearance = {}
 
+---Arenas for minigames (0.2.48): A private world with a stage of solid pieces, players in teams, weapons, cars and a match HUD. In development, never played in the game. Off unless [arena] enabled = true.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/arcade.md)
+---@class msix.arena
+msix.arena = {}
+
 ---Characters: Characters of this server: attributes, outfits and data each resource keeps per character.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/roleplay.md)
 ---@class msix.characters
@@ -2998,3 +3003,360 @@ function msix.hoverbike.refill(args) end
 ---@field session string
 ---@field rockets? integer 0-200 (left out: full)
 ---@field flares? integer 0-200 (left out: full)
+
+---Returns: {arena}: the number every other function asks for. Makes a stage in a private world of its own.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; limit: 24 arenas are open ([arena] max_arenas).
+---@param args SixMArgs.arena.open
+---@return table
+function msix.arena.open(args) end
+
+---@class SixMArgs.arena.open
+---@field id string 1-64 of A-Z a-z 0-9 . _ -
+---@field origin table {x, y, z, heading}
+---@field kill_z? number feet below it: arena.fell; default -50
+---@field time? string "HH:MM" or hour 0-24
+---@field weather? string
+---@field rules? table {damage = "none", "all", "teams" or "npcs", fall_damage, shove, cars_burn}
+
+---Returns: true. Closes an arena. Everybody is back where they were.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.close
+---@return boolean
+function msix.arena.close(args) end
+
+---@class SixMArgs.arena.close
+---@field arena integer from open
+
+---Returns: true. Changes the rules of an arena.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.rules
+---@return boolean
+function msix.arena.rules(args) end
+
+---@class SixMArgs.arena.rules
+---@field arena integer from open
+---@field damage? string "none", "all", "teams" or "npcs"
+---@field fall_damage? boolean
+---@field shove? boolean
+---@field cars_burn? boolean
+---@field kill_z? number
+
+---Returns: true. Adds solid pieces to the stage, 600 at most.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.build
+---@return boolean
+function msix.arena.build(args) end
+
+---@class SixMArgs.arena.build
+---@field arena integer from open
+---@field pieces string array (list of {id, kind, x, y, z, yaw?, pitch?, roll?, colour?, symbol?, state?, motion?}; kind: "tile", "slab", "floor", "wall", "beam", "pillar", "block", "ramp" or "glass")
+---@field replace? boolean true: the old stage goes, and arena.ready comes again for everybody
+
+---Returns: true. Changes the state or colour of pieces, now or a little later.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.set
+---@return boolean
+function msix.arena.set(args) end
+
+---@class SixMArgs.arena.set
+---@field arena integer from open
+---@field ids? string array? (list of piece ids)
+---@field all? boolean
+---@field state? string "normal", "warn", "crack", "fall" or "gone"
+---@field colour? string "base", "coral", "amber", "lime", "cyan", "violet", "white" or "dark"
+---@field in_ms? integer
+---@field at_ms? integer msix.time.now_ms
+
+---Returns: true. Makes pieces spin, slide or tilt.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.move
+---@return boolean
+function msix.arena.move(args) end
+
+---@class SixMArgs.arena.move
+---@field arena integer from open
+---@field ids? string array? (list of piece ids)
+---@field all? boolean
+---@field motion table {type = "spin", rate, pivot?}, {type = "slide", "move" or "tilt", by, period_ms} or {type = "none"}
+---@field in_ms? integer
+---@field at_ms? integer msix.time.now_ms
+
+---Returns: true; false when the player of to is not inside. Draws gates, rings, beacons, arrows and walls. They are not solid. 96 at most.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.marks
+---@return boolean
+function msix.arena.marks(args) end
+
+---@class SixMArgs.arena.marks
+---@field arena integer from open
+---@field marks string array (list of {id, kind, x, y, z, to?, heading?, radius?, colour?, session?}; kind: "gate", "ring", "beacon", "arrow" or "wall")
+---@field to? string a session (only this player sees them)
+
+---Returns: true; false when the player of to is not inside. Takes marks away.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.unmark
+---@return boolean
+function msix.arena.unmark(args) end
+
+---@class SixMArgs.arena.unmark
+---@field arena integer from open
+---@field ids? string array? (list of mark ids)
+---@field all? boolean
+---@field to? string a session
+
+---Returns: true. Brings a player in, with full health and their own weapons put away.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id; unsupported: their game does not know arenas; away: they are not in the world now; busy: they are in an arena of another resource; full: no more room in this arena.
+---@param args SixMArgs.arena.enter
+---@return boolean
+function msix.arena.enter(args) end
+
+---@class SixMArgs.arena.enter
+---@field arena integer from open
+---@field session string
+---@field at table {x, y, z, heading}
+---@field team? integer 0-255
+---@field colour? string "base", "coral", "amber", "lime", "cyan", "violet", "white" or "dark"
+---@field frozen? boolean
+
+---Returns: true; false when they are not inside. Puts a player somewhere on the stage, with the car they drive.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.place
+---@return boolean
+function msix.arena.place(args) end
+
+---@class SixMArgs.arena.place
+---@field arena integer from open
+---@field session string
+---@field at table {x, y, z, heading}
+---@field frozen_ms? integer
+
+---Returns: true; false when they are not inside. Holds players still, or lets them go. Without a session: everybody.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.freeze
+---@return boolean
+function msix.arena.freeze(args) end
+
+---@class SixMArgs.arena.freeze
+---@field arena integer from open
+---@field session? string
+---@field on boolean
+
+---Returns: true; false when they are in no arena of yours. Takes a player out, back to where they were, with their own weapons.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml.
+---@param args SixMArgs.arena.leave
+---@return boolean
+function msix.arena.leave(args) end
+
+---@class SixMArgs.arena.leave
+---@field session string
+
+---Returns: true; false when they are not inside. Gives exactly these weapons. An empty list: none.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.loadout
+---@return boolean
+function msix.arena.loadout(args) end
+
+---@class SixMArgs.arena.loadout
+---@field arena integer from open
+---@field session? string
+---@field weapons string array (list of {name, ammo?}: the game's name of a weapon or its hash)
+---@field armour? number 0-100
+---@field health? number 1-100
+
+---Returns: true. Makes a car with the player in it.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id; away: they are not in this arena.
+---@param args SixMArgs.arena.car
+---@return boolean
+function msix.arena.car(args) end
+
+---@class SixMArgs.arena.car
+---@field arena integer from open
+---@field session string
+---@field model string a vehicle of your catalogue
+---@field at table {x, y, z, heading}
+---@field colour? string "base", "coral", "amber", "lime", "cyan", "violet", "white" or "dark"
+---@field locked? boolean default true
+---@field strong? boolean
+
+---Returns: true when there was one. Takes the cars of the arena away. Without a session: all of them.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.uncar
+---@return boolean
+function msix.arena.uncar(args) end
+
+---@class SixMArgs.arena.uncar
+---@field arena integer from open
+---@field session? string
+
+---Returns: true; false when they are not inside. Throws a player, or the car they drive.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.push
+---@return boolean
+function msix.arena.push(args) end
+
+---@class SixMArgs.arena.push
+---@field arena integer from open
+---@field session string
+---@field by table {x, y, z} in metres a second
+---@field ragdoll_ms? integer 0-10000
+
+---Returns: true; false when they are not inside. How fast a player walks and runs.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.pace
+---@return boolean
+function msix.arena.pace(args) end
+
+---@class SixMArgs.arena.pace
+---@field arena integer from open
+---@field session string
+---@field factor number 0.8-1.2 (1: as always)
+
+---Returns: true; false when they are not inside. Lets a player who is out watch the others.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.spectate
+---@return boolean
+function msix.arena.spectate(args) end
+
+---@class SixMArgs.arena.spectate
+---@field arena integer from open
+---@field session string
+---@field on boolean
+
+---Returns: true; false when they are not inside. A wall of light behind the car of a player. Who touches one: arena.cut.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.trail
+---@return boolean
+function msix.arena.trail(args) end
+
+---@class SixMArgs.arena.trail
+---@field arena integer from open
+---@field session string
+---@field on boolean
+---@field colour? string "base", "coral", "amber", "lime", "cyan", "violet", "white" or "dark"
+---@field length_m? number from 4, default 60
+---@field height_m? number 0.2-20 (default 1.2)
+
+---Returns: true; false when they are not inside. The words of a match on the screen. What you do not name stays; false takes a part away.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.hud
+---@return boolean
+function msix.arena.hud(args) end
+
+---@class SixMArgs.arena.hud
+---@field arena integer from open
+---@field session? string
+---@field top? string array? (list of {label, value} or false)
+---@field clock? table {ends_ms, urgent_s?} or false
+---@field board? table {title, rows = {{place, name, note, colour, me, out}}} or false
+---@field goal? table {title, text, progress?} or false
+---@field banner? table {title, text, colour?, tone?, ms?} or false
+---@field toast? table {text, tone?} or false
+---@field count? table {from_ms, n?} or false
+---@field keys? string array? (list of {key = "action" or "alt", label} or false)
+
+---Returns: {players = {{session, x, y, z, speed, heading, team, alive, watching, there, in_car, piece?, ai?}}, clock}. Where everybody is, in the frame of the stage.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.state
+---@return table
+function msix.arena.state(args) end
+
+---@class SixMArgs.arena.state
+---@field arena integer from open
+
+---Returns: {session}. A new AI player. It is not inside yet: use enter.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id; limit: 48 AI players are there ([arena] max_ai).
+---@param args SixMArgs.arena.ai_add
+---@return table
+function msix.arena.ai_add(args) end
+
+---@class SixMArgs.arena.ai_add
+---@field arena integer from open
+---@field name string 1-24 letters; " (AI)" is put behind it
+---@field look? integer from 1 (which of the ordinary people it looks like)
+
+---Returns: true; false when it is not one of yours. Takes an AI player away.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml.
+---@param args SixMArgs.arena.ai_remove
+---@return boolean
+function msix.arena.ai_remove(args) end
+
+---@class SixMArgs.arena.ai_remove
+---@field session string
+
+---Returns: true. Tells AI players what to do until you tell them something else.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---Raises: off: [arena] enabled is not true in gameplay.toml; closed: no arena of this resource with that id.
+---@param args SixMArgs.arena.ai_do
+---@return boolean
+function msix.arena.ai_do(args) end
+
+---@class SixMArgs.arena.ai_do
+---@field arena integer from open
+---@field orders string array (list of {session, go?, mps?, bold?, face?, hop?, key?, shove?, shoot?, aim?, ram?, boost?})
+
+---Returns: boolean. Whether this player can be in an arena: arenas are on here and their SixM knows them.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---@param args SixMArgs.arena.supported
+---@return boolean
+function msix.arena.supported(args) end
+
+---@class SixMArgs.arena.supported
+---@field session string
+
+---Returns: boolean. Whether this player stands in the world: their game has loaded and pages reach them.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---@param args SixMArgs.arena.here
+---@return boolean
+function msix.arena.here(args) end
+
+---@class SixMArgs.arena.here
+---@field session string

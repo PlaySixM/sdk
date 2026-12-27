@@ -451,6 +451,108 @@
         "direct",
         "kind?"
       ]
+    },
+    {
+      "name": "arena.ready",
+      "source": "server (msix.arena): the player's game has built the stage and stands on it, or 15 s passed (then slow is true) (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "slow?"
+      ]
+    },
+    {
+      "name": "arena.step",
+      "source": "server (msix.arena): a player stands on another piece (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "piece",
+        "was"
+      ]
+    },
+    {
+      "name": "arena.fell",
+      "source": "server (msix.arena): a player fell below kill_z (0.2.48)",
+      "fields": [
+        "arena",
+        "session"
+      ]
+    },
+    {
+      "name": "arena.died",
+      "source": "server (msix.arena): a player died; killer is a session (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "killer?",
+        "weapon?",
+        "cause"
+      ]
+    },
+    {
+      "name": "arena.hit",
+      "source": "server (msix.arena): a player was hit by another one (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "by",
+        "damage"
+      ]
+    },
+    {
+      "name": "arena.shoved",
+      "source": "server (msix.arena): a player was shoved (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "by"
+      ]
+    },
+    {
+      "name": "arena.cut",
+      "source": "server (msix.arena): a player drove into a wall of light (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "by"
+      ]
+    },
+    {
+      "name": "arena.car_hit",
+      "source": "server (msix.arena): a player's car was rammed (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "by",
+        "speed"
+      ]
+    },
+    {
+      "name": "arena.car_lost",
+      "source": "server (msix.arena): a player's car is gone (0.2.48)",
+      "fields": [
+        "arena",
+        "session"
+      ]
+    },
+    {
+      "name": "arena.key",
+      "source": "server (msix.arena): a player pressed a key of the match HUD: \"action\" or \"alt\" (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "key"
+      ]
+    },
+    {
+      "name": "arena.left",
+      "source": "server (msix.arena): a player is out: reason \"left\", \"closed\", \"quit\" or \"cannot\" (their game could not build the stage) (0.2.48)",
+      "fields": [
+        "arena",
+        "session",
+        "reason"
+      ]
     }
   ]
 }

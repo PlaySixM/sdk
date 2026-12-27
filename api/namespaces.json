@@ -232,6 +232,13 @@
       "summary": "A flying bike with rockets and flares. Off unless [hoverbike] enabled = true.",
       "guide": "developers/hoverbike.md",
       "example": "-- Full rockets again, for a player who rides a hoverbike.\nlocal left = msix.hoverbike.status({session = session})\nif left and left.rockets == 0 then\n  msix.hoverbike.refill({session = session})\nend"
+    },
+    {
+      "name": "msix.arena",
+      "title": "Arenas for minigames (0.2.48)",
+      "summary": "A private world with a stage of solid pieces, players in teams, weapons, cars and a match HUD. In development, never played in the game. Off unless [arena] enabled = true.",
+      "guide": "developers/arcade.md",
+      "example": "-- A plate over the sea, and a player on it. gameplay.toml: [arena] enabled = true\nif msix.arena.supported({session = session}) then\n  local a = msix.arena.open({id = \"plate\", origin = {x = -1200, y = -1600, z = 420, heading = 0}}).arena\n  msix.arena.build({arena = a, pieces = {{id = 1, kind = \"floor\", x = 0, y = 0, z = 0}}})\n  msix.arena.enter({arena = a, session = session, at = {x = 0, y = 0, z = 0, heading = 0}})\nend"
     }
   ]
 }
