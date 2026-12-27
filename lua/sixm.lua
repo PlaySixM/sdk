@@ -3350,3 +3350,13 @@ function msix.arena.supported(args) end
 
 ---@class SixMArgs.arena.supported
 ---@field session string
+
+---Returns: boolean. Whether this player stands in the world: their game has loaded and pages reach them.
+---
+---Permission: `sixm.arena` (request it in resource.toml; the owner grants it). Since SixM 0.2.48. Status: experimental server contract.
+---@param args SixMArgs.arena.here
+---@return boolean
+function msix.arena.here(args) end
+
+---@class SixMArgs.arena.here
+---@field session string

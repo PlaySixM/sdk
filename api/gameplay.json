@@ -3305,6 +3305,16 @@
       "returns": "boolean. Whether this player can be in an arena: arenas are on here and their SixM knows them.",
       "status": "experimental server contract",
       "since": "0.2.48"
+    },
+    {
+      "name": "msix.arena.here",
+      "permission": "sixm.arena",
+      "input": {
+        "session": "string"
+      },
+      "returns": "boolean. Whether this player stands in the world: their game has loaded and pages reach them.",
+      "status": "experimental server contract",
+      "since": "0.2.48"
     }
   ]
 }
