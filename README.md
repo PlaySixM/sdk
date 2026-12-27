@@ -102,6 +102,7 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 ### New in 0.2.48
 
 - **The mod menu is for staff** unless the server says `mode = "everyone"` under `[menu]`. So `msix.menu.get_policy` now says `false` for most features of a normal player on a server without a `mode`. No function changed. Guide: [F8 menu policy](https://github.com/PlaySixM/docs/blob/main/developers/menu-policy.md).
+- **Arenas** (in development, never played in the game): `msix.arena.*` (permission `sixm.arena`) and the `arena.*` events, for minigames on a stage of their own. Off unless the server has `[arena] enabled = true`. The test kit does not emulate them. Guide: [SixM Arcade](https://github.com/PlaySixM/docs/blob/main/developers/arcade.md).
 - **Upgrading:** [Upgrading to 0.2.48](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
 
 ### New in 0.2.47

@@ -2882,6 +2882,429 @@
       "errors": [
         "hoverbike.refill({session, rockets = 0-200?, flares = 0-200?})"
       ]
+    },
+    {
+      "name": "msix.arena.open",
+      "permission": "sixm.arena",
+      "input": {
+        "id": "string (1-64 of A-Z a-z 0-9 . _ -)",
+        "origin": "table ({x, y, z, heading})",
+        "kill_z": "number? (feet below it: arena.fell; default -50)",
+        "time": "string? (\"HH:MM\" or hour 0-24)",
+        "weather": "string?",
+        "rules": "table? ({damage = \"none\", \"all\", \"teams\" or \"npcs\", fall_damage, shove, cars_burn})"
+      },
+      "returns": "{arena}: the number every other function asks for. Makes a stage in a private world of its own.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "limit: 24 arenas are open ([arena] max_arenas)"
+      ]
+    },
+    {
+      "name": "msix.arena.close",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)"
+      },
+      "returns": "true. Closes an arena. Everybody is back where they were.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.rules",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "damage": "string? (\"none\", \"all\", \"teams\" or \"npcs\")",
+        "fall_damage": "boolean?",
+        "shove": "boolean?",
+        "cars_burn": "boolean?",
+        "kill_z": "number?"
+      },
+      "returns": "true. Changes the rules of an arena.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.build",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "pieces": "array (list of {id, kind, x, y, z, yaw?, pitch?, roll?, colour?, symbol?, state?, motion?}; kind: \"tile\", \"slab\", \"floor\", \"wall\", \"beam\", \"pillar\", \"block\", \"ramp\" or \"glass\")",
+        "replace": "boolean? (true: the old stage goes, and arena.ready comes again for everybody)"
+      },
+      "returns": "true. Adds solid pieces to the stage, 600 at most.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.set",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "ids": "array? (list of piece ids)",
+        "all": "boolean?",
+        "state": "string? (\"normal\", \"warn\", \"crack\", \"fall\" or \"gone\")",
+        "colour": "string? (\"base\", \"coral\", \"amber\", \"lime\", \"cyan\", \"violet\", \"white\" or \"dark\")",
+        "in_ms": "integer?",
+        "at_ms": "integer? (msix.time.now_ms)"
+      },
+      "returns": "true. Changes the state or colour of pieces, now or a little later.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.move",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "ids": "array? (list of piece ids)",
+        "all": "boolean?",
+        "motion": "table ({type = \"spin\", rate, pivot?}, {type = \"slide\", \"move\" or \"tilt\", by, period_ms} or {type = \"none\"})",
+        "in_ms": "integer?",
+        "at_ms": "integer? (msix.time.now_ms)"
+      },
+      "returns": "true. Makes pieces spin, slide or tilt.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.marks",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "marks": "array (list of {id, kind, x, y, z, to?, heading?, radius?, colour?, session?}; kind: \"gate\", \"ring\", \"beacon\", \"arrow\" or \"wall\")",
+        "to": "string? (a session (only this player sees them))"
+      },
+      "returns": "true; false when the player of to is not inside. Draws gates, rings, beacons, arrows and walls. They are not solid. 96 at most.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.unmark",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "ids": "array? (list of mark ids)",
+        "all": "boolean?",
+        "to": "string? (a session)"
+      },
+      "returns": "true; false when the player of to is not inside. Takes marks away.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.enter",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "at": "table ({x, y, z, heading})",
+        "team": "integer? 0-255",
+        "colour": "string? (\"base\", \"coral\", \"amber\", \"lime\", \"cyan\", \"violet\", \"white\" or \"dark\")",
+        "frozen": "boolean?"
+      },
+      "returns": "true. Brings a player in, with full health and their own weapons put away.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id",
+        "unsupported: their game does not know arenas",
+        "away: they are not in the world now",
+        "busy: they are in an arena of another resource",
+        "full: no more room in this arena"
+      ]
+    },
+    {
+      "name": "msix.arena.place",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "at": "table ({x, y, z, heading})",
+        "frozen_ms": "integer?"
+      },
+      "returns": "true; false when they are not inside. Puts a player somewhere on the stage, with the car they drive.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.freeze",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string?",
+        "on": "boolean"
+      },
+      "returns": "true; false when they are not inside. Holds players still, or lets them go. Without a session: everybody.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.leave",
+      "permission": "sixm.arena",
+      "input": {
+        "session": "string"
+      },
+      "returns": "true; false when they are in no arena of yours. Takes a player out, back to where they were, with their own weapons.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml"
+      ]
+    },
+    {
+      "name": "msix.arena.loadout",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string?",
+        "weapons": "array (list of {name, ammo?}: the game's name of a weapon or its hash)",
+        "armour": "number? 0-100",
+        "health": "number? 1-100"
+      },
+      "returns": "true; false when they are not inside. Gives exactly these weapons. An empty list: none.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.car",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "model": "string (a vehicle of your catalogue)",
+        "at": "table ({x, y, z, heading})",
+        "colour": "string? (\"base\", \"coral\", \"amber\", \"lime\", \"cyan\", \"violet\", \"white\" or \"dark\")",
+        "locked": "boolean? (default true)",
+        "strong": "boolean?"
+      },
+      "returns": "true. Makes a car with the player in it.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id",
+        "away: they are not in this arena"
+      ]
+    },
+    {
+      "name": "msix.arena.uncar",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string?"
+      },
+      "returns": "true when there was one. Takes the cars of the arena away. Without a session: all of them.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.push",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "by": "table ({x, y, z} in metres a second)",
+        "ragdoll_ms": "integer? 0-10000"
+      },
+      "returns": "true; false when they are not inside. Throws a player, or the car they drive.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.pace",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "factor": "number 0.8-1.2 (1: as always)"
+      },
+      "returns": "true; false when they are not inside. How fast a player walks and runs.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.spectate",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "on": "boolean"
+      },
+      "returns": "true; false when they are not inside. Lets a player who is out watch the others.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.trail",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string",
+        "on": "boolean",
+        "colour": "string? (\"base\", \"coral\", \"amber\", \"lime\", \"cyan\", \"violet\", \"white\" or \"dark\")",
+        "length_m": "number? (from 4, default 60)",
+        "height_m": "number? 0.2-20 (default 1.2)"
+      },
+      "returns": "true; false when they are not inside. A wall of light behind the car of a player. Who touches one: arena.cut.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.hud",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "session": "string?",
+        "top": "array? (list of {label, value} or false)",
+        "clock": "table? ({ends_ms, urgent_s?} or false)",
+        "board": "table? ({title, rows = {{place, name, note, colour, me, out}}} or false)",
+        "goal": "table? ({title, text, progress?} or false)",
+        "banner": "table? ({title, text, colour?, tone?, ms?} or false)",
+        "toast": "table? ({text, tone?} or false)",
+        "count": "table? ({from_ms, n?} or false)",
+        "keys": "array? (list of {key = \"action\" or \"alt\", label} or false)"
+      },
+      "returns": "true; false when they are not inside. The words of a match on the screen. What you do not name stays; false takes a part away.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.state",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)"
+      },
+      "returns": "{players = {{session, x, y, z, speed, heading, team, alive, watching, there, in_car, piece?, ai?}}, clock}. Where everybody is, in the frame of the stage.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.ai_add",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "name": "string (1-24 letters; \" (AI)\" is put behind it)",
+        "look": "integer? from 1 (which of the ordinary people it looks like)"
+      },
+      "returns": "{session}. A new AI player. It is not inside yet: use enter.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id",
+        "limit: 48 AI players are there ([arena] max_ai)"
+      ]
+    },
+    {
+      "name": "msix.arena.ai_remove",
+      "permission": "sixm.arena",
+      "input": {
+        "session": "string"
+      },
+      "returns": "true; false when it is not one of yours. Takes an AI player away.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml"
+      ]
+    },
+    {
+      "name": "msix.arena.ai_do",
+      "permission": "sixm.arena",
+      "input": {
+        "arena": "integer (from open)",
+        "orders": "array (list of {session, go?, mps?, bold?, face?, hop?, key?, shove?, shoot?, aim?, ram?, boost?})"
+      },
+      "returns": "true. Tells AI players what to do until you tell them something else.",
+      "status": "experimental server contract",
+      "since": "0.2.48",
+      "errors": [
+        "off: [arena] enabled is not true in gameplay.toml",
+        "closed: no arena of this resource with that id"
+      ]
+    },
+    {
+      "name": "msix.arena.supported",
+      "permission": "sixm.arena",
+      "input": {
+        "session": "string"
+      },
+      "returns": "boolean. Whether this player can be in an arena: arenas are on here and their SixM knows them.",
+      "status": "experimental server contract",
+      "since": "0.2.48"
     }
   ]
 }
