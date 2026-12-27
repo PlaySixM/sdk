@@ -99,6 +99,11 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
 
+### New in 0.2.48
+
+- **The mod menu is for staff** unless the server says `mode = "everyone"` under `[menu]`. So `msix.menu.get_policy` now says `false` for most features of a normal player on a server without a `mode`. No function changed. Guide: [F8 menu policy](https://github.com/PlaySixM/docs/blob/main/developers/menu-policy.md).
+- **Upgrading:** [Upgrading to 0.2.48](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
+
 ### New in 0.2.47
 
 - **Superpowers:** `msix.powers.grant`, `revoke`, `get`, `supported` and `enabled` (permission `sixm.powers`) and the events `powers.changed` and `powers.hit`. Off unless the server has `[powers] enabled = true`. Guide: [Superpowers](https://github.com/PlaySixM/docs/blob/main/developers/powers.md).
@@ -106,7 +111,7 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 - **One finish for everybody:** `online.activities` 1.5 has `finish_all`: it writes down what everyone gets, then pays one player at a time.
 - **Time limit of a call:** 250 ms of processor time now, not of real time. Waiting for the disk hardly counts.
 - **Test kit:** `s:cut(name, nth)` ends a call at its time limit right after the call you name, so you can test that nobody is paid twice or not at all. `msix.powers.*` and `msix.hoverbike.*` are not emulated: stub them with `s:stub`.
-- **Upgrading:** [Upgrading to 0.2.47](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
+- **Upgrading:** [Upgrading to 0.2.47](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md#from-0246-to-0247).
 
 ### New in 0.2.46
 
