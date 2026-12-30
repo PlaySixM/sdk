@@ -2019,7 +2019,7 @@
       "args": "positional",
       "input": {
         "session": "string",
-        "options": "table? ({world = {wanted_level = false, ...}}: any of the [client.world] options; nil gives the server's own back)"
+        "options": "table? ({world = {wanted_level = false, ...}, command_keys = {K = \"cuff\"}}: any of the [client.world] options and, from 0.2.49, keys for player commands; nil gives the server's own back)"
       },
       "returns": "true. Changes the [client.world] options for one player, for example no wanted level for police on duty. It lasts until they leave; nil gives the server's options back. The player needs the 0.2.46 launcher or newer. An older one ignores it",
       "status": "experimental server contract",
@@ -2155,9 +2155,16 @@
         "y": "number",
         "z": "number",
         "heading": "number? (degrees, clockwise from +Y)",
-        "behaviour": "string? (stand (default), guard, wander, wander:<m> or scenario:<hash>)"
+        "behaviour": "string? (stand (default), guard, wander, wander:<m> or scenario:<hash>)",
+        "vehicle": "string? (0.2.49: a car with this person at the wheel, in place of site; a name of the server's vehicle list, or 16 hex digits. Needs [population] drivers)",
+        "order": "string? (\"to\", \"wander\", \"flee\" or \"stop\", the default) (0.2.49, with vehicle)",
+        "to": "table? ({x, y, z}: for \"to\") (0.2.49, with vehicle)",
+        "from": "string or table? (a session or {x, y, z}: for \"flee\") (0.2.49, with vehicle)",
+        "speed": "number? 1-60 (metres a second; default: the style's) (0.2.49, with vehicle)",
+        "style": "string? (\"careful\", \"normal\", \"fast\" or \"reckless\") (0.2.49, with vehicle)",
+        "arrive_m": "number? 5-200 (for \"to\"; default 15) (0.2.49, with vehicle)"
       },
-      "returns": "integer: the new NPC's entity id, the same for every player. It goes when the site deactivates (no player within its radius for despawn_after_s), or with npcs.remove",
+      "returns": "integer: the new NPC's entity id, the same for every player. It goes when the site deactivates (no player within its radius for despawn_after_s), or with npcs.remove. With vehicle (0.2.49, not yet seen in the game): a car with a driver that every player with SixM 0.2.49 sees",
       "status": "experimental server contract",
       "since": "0.2.43",
       "errors": [
@@ -2765,17 +2772,18 @@
       "permission": "sixm.powers",
       "input": {
         "session": "string",
-        "powers": "list of \"flight\", \"jump\", \"strength\", \"heat_vision\"",
+        "powers": "list of \"flight\", \"jump\", \"strength\", \"heat_vision\" and, from 0.2.49, \"bolt\", \"ward\", \"cage\", \"gate\", \"storm\", \"banish\"",
         "look": "string? (\"none\", \"sky\", \"ember\", \"storm\": the trail behind a flyer)",
         "flight_mps": "number? 5-80 (top speed with the boost, in metres a second; default: [powers] flight_mps)",
-        "jump_m": "number? 2-60 (height of a super jump; default: [powers] jump_m)"
+        "jump_m": "number? 2-60 (height of a super jump; default: [powers] jump_m)",
+        "glow": "string? (RRGGBB: the colour of bolt to banish, 0.2.49)"
       },
       "returns": "true, or false when [powers] is off on this server, the player's launcher is older than 0.2.47, or they are not in the world yet: grant on session.character_activated. Gives the player these powers in place of what your resource gave them before. Several resources may give powers: the player has all of them, the higher numbers and the newest look. A power that [powers] allow leaves out stays off. A grant ends when the character stops playing or your resource stops",
       "status": "experimental server contract",
       "since": "0.2.47",
       "errors": [
-        "powers.grant({session, powers, look, flight_mps, jump_m})",
-        "powers.grant: powers is a list of \"flight\", \"jump\", \"strength\", \"heat_vision\""
+        "powers.grant({session, powers, look, flight_mps, jump_m, glow})",
+        "powers.grant: powers is a list of \"flight\", \"jump\", \"strength\", \"heat_vision\", \"bolt\", \"ward\", \"cage\", \"gate\", \"storm\", \"banish\""
       ]
     },
     {
@@ -2809,7 +2817,8 @@
       "name": "msix.powers.supported",
       "permission": "sixm.powers",
       "input": {
-        "session": "string"
+        "session": "string",
+        "power": "string? (0.2.49: that one is allowed here and their client knows it)"
       },
       "returns": "boolean. Whether this player can have powers: [powers] is on and their launcher is 0.2.47 or newer",
       "status": "experimental server contract",
@@ -3315,6 +3324,240 @@
       "returns": "boolean. Whether this player stands in the world: their game has loaded and pages reach them.",
       "status": "experimental server contract",
       "since": "0.2.48"
+    },
+    {
+      "name": "msix.players.identity",
+      "permission": "sixm.players.identity",
+      "input": {
+        "session": "string"
+      },
+      "returns": "The SixM account id, \"sxm_...\", as operators.toml and the console write it: the same across characters and name changes. For a list the server's owner fills in. nil for an unknown session",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.players.control",
+      "permission": "sixm.players.control",
+      "input": {
+        "session": "string",
+        "pose": "string? (\"none\", \"hands_up\" or \"cuffed\")",
+        "freeze": "boolean? (true: cannot walk)",
+        "weapons": "boolean? (false: cannot draw, shoot or hit)",
+        "vehicles": "boolean? (false: cannot get in or drive)"
+      },
+      "returns": "true; false: they are not playing, or in an arena. Each call is the whole state: what you leave out is normal again. It lasts through a respawn and a reconnection and ends when the character stops playing or your resource stops. The player needs SixM 0.2.49; an older game ignores it",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": [
+        "players.control: pose is \"none\", \"hands_up\" or \"cuffed\"",
+        "players.control: unknown key"
+      ]
+    },
+    {
+      "name": "msix.players.controlled",
+      "permission": "sixm.players.control",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{pose, freeze, weapons, vehicles}, or nil when nothing holds the player",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.players.engine",
+      "permission": "sixm.players.control",
+      "input": {
+        "session": "string",
+        "on": "boolean (true starts it without asking for a key)"
+      },
+      "returns": "true; false: they are not playing, or in an arena. For the vehicle the player drives; their game tells them when it cannot",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.weapons.give",
+      "permission": "sixm.weapons",
+      "input": {
+        "session": "string",
+        "weapon": "string? (the game's name, \"WEAPON_PISTOL\", or its hash, \"0x5875B5DC\")",
+        "ammo": "integer? 0-9999 (exactly this many rounds afterwards; without it: what the game gives)",
+        "weapons": "list? of {weapon, ammo?} (instead of weapon and ammo)"
+      },
+      "returns": "true; false: they are not playing, or in an arena. Gives up to 16 weapons; for one they have it sets the rounds. The player needs SixM 0.2.49",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": [
+        "weapons.give: weapon is the game's name or hash of a weapon",
+        "weapons.give: at most 16 weapons"
+      ]
+    },
+    {
+      "name": "msix.weapons.remove",
+      "permission": "sixm.weapons",
+      "input": {
+        "session": "string",
+        "weapon": "string? (the game's name, \"WEAPON_PISTOL\", or its hash, \"0x5875B5DC\")",
+        "weapons": "list? of names or hashes (instead of weapon)"
+      },
+      "returns": "true; false: they are not playing, or in an arena. Takes up to 32 weapons",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": [
+        "weapons.remove: at most 32 weapons"
+      ]
+    },
+    {
+      "name": "msix.weapons.set",
+      "permission": "sixm.weapons",
+      "input": {
+        "session": "string",
+        "weapons": "list of {weapon, ammo?} (an empty list takes all of them)"
+      },
+      "returns": "true; false: they are not playing, or in an arena. Exactly these weapons, every other one goes. The player gets the list again after a respawn and a reconnection, until release, or until your resource stops",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": [
+        "weapons.set: at most 16 weapons"
+      ]
+    },
+    {
+      "name": "msix.weapons.release",
+      "permission": "sixm.weapons",
+      "input": {
+        "session": "string"
+      },
+      "returns": "true when there was a set. Ends it; the player keeps what they carry",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.weapons.list",
+      "permission": "sixm.weapons",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{{weapon, ammo}, ...}: the list of a set, as give and remove left it; nil without one",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.voice.join",
+      "permission": "sixm.voice",
+      "input": {
+        "session": "string",
+        "channel": "string (1-64 of a-z A-Z 0-9 _ . : -, not \"proximity\")",
+        "same_instance": "boolean? (true: they leave it when they go to another instance)"
+      },
+      "returns": "true when the player is in your channel now. false: not playing, no voice chat on the server, or a game older than 0.2.49. The first channel is the one their radio key speaks into",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": [
+        "invalid-state: the channel is full, or the player or your resource has too many"
+      ]
+    },
+    {
+      "name": "msix.voice.leave",
+      "permission": "sixm.voice",
+      "input": {
+        "session": "string",
+        "channel": "string (1-64 of a-z A-Z 0-9 _ . : -, not \"proximity\")"
+      },
+      "returns": "true when they were in it",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.voice.talk_to",
+      "permission": "sixm.voice",
+      "input": {
+        "session": "string",
+        "channel": "string (one of your channels the player is in, or \"proximity\" for none)"
+      },
+      "returns": "true. What the radio key speaks into. false: they are not in that channel",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.voice.call",
+      "permission": "sixm.voice",
+      "input": {
+        "a": "string (a session)",
+        "b": "string (a session)"
+      },
+      "returns": "true: the two hear each other wherever they are. false: one is not playing, is in a call already, or has a game older than 0.2.49",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.voice.hangup",
+      "permission": "sixm.voice",
+      "input": {
+        "session": "string"
+      },
+      "returns": "true when your resource had connected a call",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.voice.status",
+      "permission": "sixm.voice",
+      "input": {
+        "session": "string"
+      },
+      "returns": "{supported, channels, talks_to, call}: your channels the player is in, the one their radio key speaks into and the other player's session in a call. nil for an unknown session",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.npcs.drive",
+      "permission": "sixm.npcs",
+      "input": {
+        "entity": "string",
+        "order": "string (\"to\", \"wander\", \"flee\" or \"stop\")",
+        "to": "table? ({x, y, z}: for \"to\")",
+        "from": "string or table? (a session or {x, y, z}: for \"flee\")",
+        "speed": "number? 1-60 (metres a second; default: the style's)",
+        "style": "string? (\"careful\", \"normal\", \"fast\" or \"reckless\")",
+        "arrive_m": "number? 5-200 (for \"to\"; default 15)"
+      },
+      "returns": "true. A new order for one of your drivers",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": [
+        "[population] drivers is 0 in gameplay.toml"
+      ]
+    },
+    {
+      "name": "msix.npcs.drivers",
+      "permission": "sixm.npcs",
+      "input": {
+        "entity": "string? (only this one)"
+      },
+      "returns": "array of {entity, vehicle, model, order, instance, x, y, z, heading, speed, owner, taken, wrecked}; owner is the session whose game runs the car, \"\" while nobody is near",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
+    },
+    {
+      "name": "msix.characters.check_name",
+      "permission": "sessions.manage",
+      "input": {
+        "name": "string"
+      },
+      "returns": "{ok, code, message}: whether a new character may have this name; code is \"invalid_name\" or \"name_taken\"",
+      "status": "experimental server contract",
+      "since": "0.2.49",
+      "errors": []
     }
   ]
 }

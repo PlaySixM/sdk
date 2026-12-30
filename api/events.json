@@ -553,6 +553,139 @@
         "session",
         "reason"
       ]
+    },
+    {
+      "name": "gameplay.economy.transaction",
+      "source": "gameplay services",
+      "fields": [
+        "transaction_id",
+        "kind",
+        "currency",
+        "amount",
+        "from?",
+        "to?"
+      ]
+    },
+    {
+      "name": "gameplay.inventory.changed",
+      "source": "gameplay services",
+      "fields": [
+        "container_id",
+        "owner",
+        "change",
+        "def_id",
+        "quantity"
+      ]
+    },
+    {
+      "name": "gameplay.shop.purchased",
+      "source": "gameplay services",
+      "fields": [
+        "shop_id",
+        "character_id",
+        "def_id",
+        "quantity",
+        "total",
+        "currency",
+        "transaction_id"
+      ]
+    },
+    {
+      "name": "gameplay.property.purchased",
+      "source": "gameplay services",
+      "fields": [
+        "property_id",
+        "character_id"
+      ]
+    },
+    {
+      "name": "gameplay.property.sold",
+      "source": "gameplay services",
+      "fields": [
+        "property_id",
+        "character_id"
+      ]
+    },
+    {
+      "name": "gameplay.property.access_changed",
+      "source": "gameplay services",
+      "fields": [
+        "property_id",
+        "character_id"
+      ]
+    },
+    {
+      "name": "gameplay.character.created",
+      "source": "gameplay services",
+      "fields": [
+        "character_id",
+        "account_id",
+        "name"
+      ]
+    },
+    {
+      "name": "gameplay.character.selected",
+      "source": "gameplay services",
+      "fields": [
+        "character_id",
+        "account_id"
+      ]
+    },
+    {
+      "name": "gameplay.character.retired",
+      "source": "gameplay services",
+      "fields": [
+        "character_id",
+        "account_id"
+      ]
+    },
+    {
+      "name": "gameplay.character.appearance_changed",
+      "source": "gameplay services",
+      "fields": [
+        "character_id"
+      ]
+    },
+    {
+      "name": "voice.talk_start",
+      "source": "radio channels (0.2.49)",
+      "fields": [
+        "resource",
+        "channel",
+        "session"
+      ]
+    },
+    {
+      "name": "voice.talk_stop",
+      "source": "radio channels (0.2.49)",
+      "fields": [
+        "resource",
+        "channel",
+        "session"
+      ]
+    },
+    {
+      "name": "voice.call_ended",
+      "source": "calls (0.2.49)",
+      "fields": [
+        "resource",
+        "a",
+        "b",
+        "reason"
+      ]
+    },
+    {
+      "name": "npcs.driver",
+      "source": "people who drive (0.2.49)",
+      "fields": [
+        "resource",
+        "entity",
+        "what",
+        "session?",
+        "x",
+        "y",
+        "z"
+      ]
     }
   ]
 }

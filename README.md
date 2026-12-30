@@ -99,6 +99,19 @@ The annotations are for the editor only. Never copy `sixm.lua` into a resource o
 
 `lua/sixm.lua` is generated: change `api/*.json`, then run `node tools/generate-lua.mjs`. The tests fail when the two disagree.
 
+### New in 0.2.49
+
+The server side of all of this is tested; none of it has been seen in the game yet.
+
+- **Weapons:** `msix.weapons.give`, `remove`, `set`, `release` and `list` (permission `sixm.weapons`). Guide: [Weapons, handcuffs and areas](https://github.com/PlaySixM/docs/blob/main/developers/weapons-and-control.md).
+- **Hold a player:** `msix.players.control` (hands up, handcuffs, no walking, no weapons, no driving), `controlled` and `engine` (permission `sixm.players.control`). Same guide.
+- **Radio channels and calls:** `msix.voice.*` (permission `sixm.voice`) and the events `voice.talk_start`, `voice.talk_stop` and `voice.call_ended`. Guide: [Radio channels and calls](https://github.com/PlaySixM/docs/blob/main/developers/voice-channels.md).
+- **People who drive:** `msix.npcs.spawn` with a `vehicle`, `msix.npcs.drive`, `msix.npcs.drivers` and the event `npcs.driver`. Guide: [People who drive](https://github.com/PlaySixM/docs/blob/main/developers/npc-drivers.md).
+- **Six new powers** for `msix.powers.grant`: `bolt`, `ward`, `cage`, `gate`, `storm` and `banish`, with a `glow` colour. Guide: [Superpowers](https://github.com/PlaySixM/docs/blob/main/developers/powers.md).
+- `msix.players.identity` (the account id for a list the owner fills in) and `msix.characters.check_name`.
+- The catalogue now lists the events for money, items, shops, homes and characters (`gameplay.economy.transaction`, `gameplay.inventory.changed` and others). They were always sent; they were missing here.
+- **Upgrading:** [Upgrading to 0.2.49](https://github.com/PlaySixM/docs/blob/main/developers/upgrading.md).
+
 ### New in 0.2.48
 
 - **The mod menu is for staff** unless the server says `mode = "everyone"` under `[menu]`. So `msix.menu.get_policy` now says `false` for most features of a normal player on a server without a `mode`. No function changed. Guide: [F8 menu policy](https://github.com/PlaySixM/docs/blob/main/developers/menu-policy.md).

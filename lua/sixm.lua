@@ -377,6 +377,16 @@ msix.ui = {}
 ---@class msix.vehicles
 msix.vehicles = {}
 
+---Radio channels and calls (0.2.49): A radio channel for a job or a group, or a call between two players, wherever they are. Needs voice chat on the server. Not yet heard in the game.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/voice-channels.md)
+---@class msix.voice
+msix.voice = {}
+
+---Weapons (0.2.49): Decide which weapons a player has: give, take, or exactly this list. Not yet seen in the game.
+---[Guide](https://github.com/PlaySixM/docs/blob/main/developers/weapons-and-control.md)
+---@class msix.weapons
+msix.weapons = {}
+
 ---World: Read players' authoritative positions and who can see whom, and read or set the time, weather and density every player receives.
 ---[Guide](https://github.com/PlaySixM/docs/blob/main/cookbook/race.md)
 ---@class msix.world
@@ -2308,7 +2318,7 @@ function msix.players.game_wallet(session) end
 ---Permission: `sixm.players.client` (request it in resource.toml; the owner grants it). Since SixM 0.2.46. Status: experimental server contract.
 ---Raises: invalid_argument: players.set_client_options: unknown option or a value of the wrong type; not-found: the session is not playing.
 ---@param session string
----@param options? table {world = {wanted_level = false, ...}}: any of the [client.world] options; nil gives the server's own back
+---@param options? table {world = {wanted_level = false, ...}, command_keys = {K = "cuff"}}: any of the [client.world] options and, from 0.2.49, keys for player commands; nil gives the server's own back
 ---@return boolean
 function msix.players.set_client_options(session, options) end
 
@@ -2396,7 +2406,7 @@ function msix.npcs.set_state(args) end
 ---@field entity integer an entity id from npcs.list or npcs.sites; police officers too
 ---@field state "normal"|"hands_up"|"cower"|"flee"|"dead" string: normal, hands_up, cower, flee or dead
 
----Returns: integer: the new NPC's entity id, the same for every player. It goes when the site deactivates (no player within its radius for despawn_after_s), or with npcs.remove
+---Returns: integer: the new NPC's entity id, the same for every player. It goes when the site deactivates (no player within its radius for despawn_after_s), or with npcs.remove. With vehicle (0.2.49, not yet seen in the game): a car with a driver that every player with SixM 0.2.49 sees
 ---
 ---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.43. Status: experimental server contract.
 ---Raises: population is off ([population] enabled = false); npcs.spawn: finite x, y, z are required; npcs.spawn: model is 16 hex digits or a creator model name; npcs.spawn: no such site; npcs.spawn: the site is not active (no player within its radius); npcs.spawn: outside the site; npcs.spawn: the site is full; npcs.spawn: behaviour is stand, guard, wander, wander:<m> or scenario:<hash>.
@@ -2413,6 +2423,13 @@ function msix.npcs.spawn(args) end
 ---@field z number
 ---@field heading? number degrees, clockwise from +Y
 ---@field behaviour? string stand (default), guard, wander, wander:<m> or scenario:<hash>
+---@field vehicle? string 0.2.49: a car with this person at the wheel, in place of site; a name of the server's vehicle list, or 16 hex digits. Needs [population] drivers
+---@field order? string "to", "wander", "flee" or "stop", the default) (0.2.49, with vehicle
+---@field to? table {x, y, z}: for "to") (0.2.49, with vehicle
+---@field from string or table? (a session or {x, y, z}: for "flee") (0.2.49, with vehicle)
+---@field speed? number 1-60 (metres a second; default: the style's) (0.2.49, with vehicle)
+---@field style? string "careful", "normal", "fast" or "reckless") (0.2.49, with vehicle
+---@field arrive_m? number 5-200 (for "to"; default 15) (0.2.49, with vehicle)
 
 ---Returns: true when it was a site NPC and is gone now (a fixed NPC of the site comes back when the site activates again); false otherwise
 ---
@@ -2906,17 +2923,18 @@ function msix.interact.page_key(args) end
 ---Returns: true, or false when [powers] is off on this server, the player's launcher is older than 0.2.47, or they are not in the world yet: grant on session.character_activated. Gives the player these powers in place of what your resource gave them before. Several resources may give powers: the player has all of them, the higher numbers and the newest look. A power that [powers] allow leaves out stays off. A grant ends when the character stops playing or your resource stops
 ---
 ---Permission: `sixm.powers` (request it in resource.toml; the owner grants it). Since SixM 0.2.47. Status: experimental server contract.
----Raises: powers.grant({session, powers, look, flight_mps, jump_m}); powers.grant: powers is a list of "flight", "jump", "strength", "heat_vision".
+---Raises: powers.grant({session, powers, look, flight_mps, jump_m, glow}); powers.grant: powers is a list of "flight", "jump", "strength", "heat_vision", "bolt", "ward", "cage", "gate", "storm", "banish".
 ---@param args SixMArgs.powers.grant
 ---@return boolean
 function msix.powers.grant(args) end
 
 ---@class SixMArgs.powers.grant
 ---@field session string
----@field powers table list of "flight", "jump", "strength", "heat_vision"
+---@field powers table list of "flight", "jump", "strength", "heat_vision" and, from 0.2.49, "bolt", "ward", "cage", "gate", "storm", "banish"
 ---@field look? string "none", "sky", "ember", "storm": the trail behind a flyer
 ---@field flight_mps? number 5-80 (top speed with the boost, in metres a second; default: [powers] flight_mps)
 ---@field jump_m? number 2-60 (height of a super jump; default: [powers] jump_m)
+---@field glow? string RRGGBB: the colour of bolt to banish, 0.2.49
 
 ---Returns: true when your resource had given some. A player in the air is brought down, not dropped
 ---
@@ -2951,6 +2969,7 @@ function msix.powers.supported(args) end
 
 ---@class SixMArgs.powers.supported
 ---@field session string
+---@field power? string 0.2.49: that one is allowed here and their client knows it
 
 ---Returns: boolean. Whether [powers] enabled = true on this server
 ---
@@ -3360,3 +3379,211 @@ function msix.arena.here(args) end
 
 ---@class SixMArgs.arena.here
 ---@field session string
+
+---Returns: The SixM account id, "sxm_...", as operators.toml and the console write it: the same across characters and name changes. For a list the server's owner fills in. nil for an unknown session
+---
+---Permission: `sixm.players.identity` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.players.identity
+---@return table
+function msix.players.identity(args) end
+
+---@class SixMArgs.players.identity
+---@field session string
+
+---Returns: true; false: they are not playing, or in an arena. Each call is the whole state: what you leave out is normal again. It lasts through a respawn and a reconnection and ends when the character stops playing or your resource stops. The player needs SixM 0.2.49; an older game ignores it
+---
+---Permission: `sixm.players.control` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---Raises: players.control: pose is "none", "hands_up" or "cuffed"; players.control: unknown key.
+---@param args SixMArgs.players.control
+---@return boolean
+function msix.players.control(args) end
+
+---@class SixMArgs.players.control
+---@field session string
+---@field pose? string "none", "hands_up" or "cuffed"
+---@field freeze? boolean true: cannot walk
+---@field weapons? boolean false: cannot draw, shoot or hit
+---@field vehicles? boolean false: cannot get in or drive
+
+---Returns: {pose, freeze, weapons, vehicles}, or nil when nothing holds the player
+---
+---Permission: `sixm.players.control` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.players.controlled
+---@return table
+function msix.players.controlled(args) end
+
+---@class SixMArgs.players.controlled
+---@field session string
+
+---Returns: true; false: they are not playing, or in an arena. For the vehicle the player drives; their game tells them when it cannot
+---
+---Permission: `sixm.players.control` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.players.engine
+---@return boolean
+function msix.players.engine(args) end
+
+---@class SixMArgs.players.engine
+---@field session string
+---@field on boolean true starts it without asking for a key
+
+---Returns: true; false: they are not playing, or in an arena. Gives up to 16 weapons; for one they have it sets the rounds. The player needs SixM 0.2.49
+---
+---Permission: `sixm.weapons` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---Raises: weapons.give: weapon is the game's name or hash of a weapon; weapons.give: at most 16 weapons.
+---@param args SixMArgs.weapons.give
+---@return boolean
+function msix.weapons.give(args) end
+
+---@class SixMArgs.weapons.give
+---@field session string
+---@field weapon? string the game's name, "WEAPON_PISTOL", or its hash, "0x5875B5DC"
+---@field ammo? integer 0-9999 (exactly this many rounds afterwards; without it: what the game gives)
+---@field weapons? string list? of {weapon, ammo?} (instead of weapon and ammo)
+
+---Returns: true; false: they are not playing, or in an arena. Takes up to 32 weapons
+---
+---Permission: `sixm.weapons` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---Raises: weapons.remove: at most 32 weapons.
+---@param args SixMArgs.weapons.remove
+---@return boolean
+function msix.weapons.remove(args) end
+
+---@class SixMArgs.weapons.remove
+---@field session string
+---@field weapon? string the game's name, "WEAPON_PISTOL", or its hash, "0x5875B5DC"
+---@field weapons? string list? of names or hashes (instead of weapon)
+
+---Returns: true; false: they are not playing, or in an arena. Exactly these weapons, every other one goes. The player gets the list again after a respawn and a reconnection, until release, or until your resource stops
+---
+---Permission: `sixm.weapons` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---Raises: weapons.set: at most 16 weapons.
+---@param args SixMArgs.weapons.set
+---@return boolean
+function msix.weapons.set(args) end
+
+---@class SixMArgs.weapons.set
+---@field session string
+---@field weapons table list of {weapon, ammo?} (an empty list takes all of them)
+
+---Returns: true when there was a set. Ends it; the player keeps what they carry
+---
+---Permission: `sixm.weapons` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.weapons.release
+---@return boolean
+function msix.weapons.release(args) end
+
+---@class SixMArgs.weapons.release
+---@field session string
+
+---Returns: {{weapon, ammo}, ...}: the list of a set, as give and remove left it; nil without one
+---
+---Permission: `sixm.weapons` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.weapons.list
+---@return table
+function msix.weapons.list(args) end
+
+---@class SixMArgs.weapons.list
+---@field session string
+
+---Returns: true when the player is in your channel now. false: not playing, no voice chat on the server, or a game older than 0.2.49. The first channel is the one their radio key speaks into
+---
+---Permission: `sixm.voice` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---Raises: invalid-state: the channel is full, or the player or your resource has too many.
+---@param args SixMArgs.voice.join
+---@return boolean
+function msix.voice.join(args) end
+
+---@class SixMArgs.voice.join
+---@field session string
+---@field channel string 1-64 of a-z A-Z 0-9 _ . : -, not "proximity"
+---@field same_instance? boolean true: they leave it when they go to another instance
+
+---Returns: true when they were in it
+---
+---Permission: `sixm.voice` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.voice.leave
+---@return boolean
+function msix.voice.leave(args) end
+
+---@class SixMArgs.voice.leave
+---@field session string
+---@field channel string 1-64 of a-z A-Z 0-9 _ . : -, not "proximity"
+
+---Returns: true. What the radio key speaks into. false: they are not in that channel
+---
+---Permission: `sixm.voice` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.voice.talk_to
+---@return boolean
+function msix.voice.talk_to(args) end
+
+---@class SixMArgs.voice.talk_to
+---@field session string
+---@field channel string one of your channels the player is in, or "proximity" for none
+
+---Returns: true: the two hear each other wherever they are. false: one is not playing, is in a call already, or has a game older than 0.2.49
+---
+---Permission: `sixm.voice` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.voice.call
+---@return boolean
+function msix.voice.call(args) end
+
+---@class SixMArgs.voice.call
+---@field a string a session
+---@field b string a session
+
+---Returns: true when your resource had connected a call
+---
+---Permission: `sixm.voice` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.voice.hangup
+---@return boolean
+function msix.voice.hangup(args) end
+
+---@class SixMArgs.voice.hangup
+---@field session string
+
+---Returns: {supported, channels, talks_to, call}: your channels the player is in, the one their radio key speaks into and the other player's session in a call. nil for an unknown session
+---
+---Permission: `sixm.voice` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.voice.status
+---@return table
+function msix.voice.status(args) end
+
+---@class SixMArgs.voice.status
+---@field session string
+
+---Returns: true. A new order for one of your drivers
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---Raises: [population] drivers is 0 in gameplay.toml.
+---@param args SixMArgs.npcs.drive
+---@return boolean
+function msix.npcs.drive(args) end
+
+---@class SixMArgs.npcs.drive
+---@field entity string
+---@field order string "to", "wander", "flee" or "stop"
+---@field to? table {x, y, z}: for "to"
+---@field from? string or table? (a session or {x, y, z}: for "flee")
+---@field speed? number 1-60 (metres a second; default: the style's)
+---@field style? string "careful", "normal", "fast" or "reckless"
+---@field arrive_m? number 5-200 (for "to"; default 15)
+
+---Returns: array of {entity, vehicle, model, order, instance, x, y, z, heading, speed, owner, taken, wrecked}; owner is the session whose game runs the car, "" while nobody is near
+---
+---Permission: `sixm.npcs` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.npcs.drivers
+---@return table[]
+function msix.npcs.drivers(args) end
+
+---@class SixMArgs.npcs.drivers
+---@field entity? string only this one
+
+---Returns: {ok, code, message}: whether a new character may have this name; code is "invalid_name" or "name_taken"
+---
+---Permission: `sessions.manage` (request it in resource.toml; the owner grants it). Since SixM 0.2.49. Status: experimental server contract.
+---@param args SixMArgs.characters.check_name
+---@return table
+function msix.characters.check_name(args) end
+
+---@class SixMArgs.characters.check_name
+---@field name string

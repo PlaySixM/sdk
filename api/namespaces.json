@@ -73,6 +73,20 @@
       "example": "-- Only staff with the moderate permission (moderator, admin, owner) may use this.\nlocal function is_moderator(session)\n  return msix.players.allowed({session = session, permission = \"sixm.moderate\"})\nend\nif is_moderator(session) then\n  msix.players.notify({session = session, text = \"Staff tools unlocked\"})\nend"
     },
     {
+      "name": "msix.weapons",
+      "title": "Weapons (0.2.49)",
+      "summary": "Decide which weapons a player has: give, take, or exactly this list. Not yet seen in the game.",
+      "guide": "developers/weapons-and-control.md",
+      "example": "-- An officer goes on duty: exactly these weapons, everything else goes.\nmsix.commands.register(\"duty-weapons\", \"duty-weapons <session>\", function(args)\n  msix.weapons.set({session = args[1], weapons = {{weapon = \"0x5875B5DC\", ammo = 120}, {weapon = \"WEAPON_STUNGUN\"}}})\n  return \"Armed\"\nend)"
+    },
+    {
+      "name": "msix.voice",
+      "title": "Radio channels and calls (0.2.49)",
+      "summary": "A radio channel for a job or a group, or a call between two players, wherever they are. Needs voice chat on the server. Not yet heard in the game.",
+      "guide": "developers/voice-channels.md",
+      "example": "-- Everybody who joins is on one channel; the radio key is comma.\nmsix.on(\"session.character_activated\", function(e)\n  msix.voice.join({session = e.session, channel = \"main\"})\nend)"
+    },
+    {
       "name": "msix.world",
       "title": "World",
       "summary": "Read players' authoritative positions and who can see whom, and read or set the time, weather and density every player receives.",
